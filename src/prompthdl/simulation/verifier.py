@@ -63,7 +63,7 @@ class Verifier:
         if simulation:
             if simulation.timeout:
                 error_type = ErrorType.TIMING
-                error_messages = ["Simulation timed out"]
+                error_messages = ["Simulation timeout"]
                 suggestions = [
                     "Add $finish statement to testbench",
                     "Check for infinite loops in design",

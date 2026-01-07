@@ -247,10 +247,10 @@ Save to `{@artifacts_path}/plan.md`.
 
 ---
 
-### [ ] Phase 4: Verification & VCD Analysis
+### [x] Phase 4: Verification & VCD Analysis
 <!-- chat-id: 752b8dd3-57de-4880-a741-32f9ec816ba6 -->
 
-#### [ ] Task 4.1: VCD Parser Integration
+#### [x] Task 4.1: VCD Parser Integration
 **Files**: `src/prompthdl/simulation/vcd_parser.py`
 - Integrate vcdvcd library
 - Parse VCD files
@@ -260,7 +260,7 @@ Save to `{@artifacts_path}/plan.md`.
 
 **Verification**: Parse reference VCD files, extract signals correctly
 
-#### [ ] Task 4.2: Signal Analysis Engine
+#### [x] Task 4.2: Signal Analysis Engine
 **Files**: `src/prompthdl/simulation/verifier.py`
 - Analyze signal transitions
 - Detect expected vs actual behavior patterns
@@ -270,7 +270,7 @@ Save to `{@artifacts_path}/plan.md`.
 
 **Verification**: Analyze known-good and known-bad VCD files, detect issues
 
-#### [ ] Task 4.3: Assertion Extraction
+#### [x] Task 4.3: Assertion Extraction
 **Files**: Update `src/prompthdl/simulation/verifier.py`
 - Parse simulation logs for assertion results
 - Extract pass/fail status
@@ -279,7 +279,7 @@ Save to `{@artifacts_path}/plan.md`.
 
 **Verification**: Parse sample simulation logs correctly
 
-#### [ ] Task 4.4: Error Classification
+#### [x] Task 4.4: Error Classification
 **Files**: `src/prompthdl/utils/errors.py`, update `src/prompthdl/simulation/verifier.py`
 - Classify errors: syntax, logic, timing, incomplete
 - Generate specific error descriptions
@@ -288,7 +288,7 @@ Save to `{@artifacts_path}/plan.md`.
 
 **Verification**: Classify known error types correctly
 
-#### [ ] Task 4.5: GTKWave Integration (Optional)
+#### [x] Task 4.5: GTKWave Integration (Optional)
 **Files**: `src/prompthdl/simulation/gtkwave.py`
 - Implement GTKWave launcher (optional viewing)
 - Auto-open VCD files when --show-waveform flag set
@@ -296,7 +296,7 @@ Save to `{@artifacts_path}/plan.md`.
 
 **Verification**: Launch GTKWave with sample VCD (manual test)
 
-#### [ ] Task 4.6: Verification Result Generation
+#### [x] Task 4.6: Verification Result Generation
 **Files**: Update `src/prompthdl/simulation/verifier.py`
 - Combine VCD analysis + assertion results
 - Generate `VerificationResult` model
@@ -305,7 +305,7 @@ Save to `{@artifacts_path}/plan.md`.
 
 **Verification**: Generate verification results for sample simulations
 
-#### [ ] Task 4.7: Unit Tests for Verification
+#### [x] Task 4.7: Unit Tests for Verification
 **Files**: `tests/test_verifier.py`, `tests/fixtures/reference_vcds/`
 - Test VCD parsing
 - Test signal analysis
