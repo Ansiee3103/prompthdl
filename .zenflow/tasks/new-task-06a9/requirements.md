@@ -80,21 +80,28 @@ PromptHDL aims to accelerate hardware design workflows by enabling engineers to 
 - Incomplete module definitions
 
 ### 4.4 Simulation & Error Correction
-**Description**: Automatically simulate generated Verilog using Icarus Verilog and analyze results with GTKWave.
+**Description**: Automatically compile, simulate, and analyze generated Verilog code without user intervention.
 
 **Requirements**:
 - **Simulation Tools**:
   - Icarus Verilog (iverilog) for compilation and simulation
   - GTKWave for waveform generation and analysis
-- **Process**:
+- **Automated Process**:
   1. Compile design and testbench with iverilog
-  2. Execute simulation and generate VCD waveform file
+  2. Execute simulation automatically and generate VCD waveform file
   3. Parse simulation output for errors/warnings
   4. Analyze waveform patterns for functional correctness
   5. Extract specific error details (line numbers, signal mismatches)
+  6. Display human-readable simulation results (signal traces, timing info)
+- **Output Display**:
+  - Show key signal transitions and values
+  - Display testbench assertion results (PASS/FAIL)
+  - Present timing information
+  - Summarize functional behavior in plain language
 - **Error Reporting**: Provide detailed error context back to LLM for correction
 - **Timeout Handling**: Kill simulations exceeding 60 seconds
 - Support parameterized testbenches for comprehensive testing
+- **No Manual Steps**: User never needs to manually run iverilog, vvp, or open GTKWave
 
 ### 4.5 Self-Correcting Feedback Loop
 **Description**: Iteratively refine generated code until it meets functional requirements.
@@ -122,12 +129,18 @@ PromptHDL aims to accelerate hardware design workflows by enabling engineers to 
 
 ## 5. User Workflow
 
-### 5.1 Basic Usage
+### 5.1 Fully Automated Process
+**User provides**: Natural language prompt only  
+**System handles**: Code generation → Compilation → Simulation → Error correction → Results display
+
+No manual intervention required for simulation or testing.
+
+### 5.2 Basic Usage
 ```bash
 prompthdl "Create an 8-bit counter with synchronous reset and enable"
 ```
 
-### 5.2 Advanced Usage
+### 5.3 Advanced Usage
 ```bash
 # From file input
 prompthdl --input requirements.txt --output ./output
@@ -139,18 +152,30 @@ prompthdl "Design a FIFO buffer" --depth 16 --width 8 --openai-key sk-xxx
 prompthdl "Build a PWM generator" --verbose --show-waveform
 ```
 
-### 5.3 Expected Output
+### 5.4 Expected Output (Fully Automated)
 ```
 [PromptHDL] Parsing requirements...
 [PromptHDL] Generating design with offline LLM (DeepSeek Coder)...
-[PromptHDL] Generated: counter_8bit.v, counter_8bit_tb.v
-[PromptHDL] Simulating with Icarus Verilog...
-[PromptHDL] ✓ Simulation passed
+[PromptHDL] ✓ Generated: counter_8bit.v, counter_8bit_tb.v
+[PromptHDL] Compiling with Icarus Verilog...
+[PromptHDL] ✓ Compilation successful
+[PromptHDL] Running simulation...
+[PromptHDL] ✓ Simulation completed (234 ns)
+[PromptHDL] Analyzing results...
 [PromptHDL] ✓ All testbench assertions passed
-[PromptHDL] Success! Files saved to ./output/
+[PromptHDL] ✓ Functional verification complete
+
+[PromptHDL] === SIMULATION RESULTS ===
+[PromptHDL] Counter output: 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 → 0 (rollover)
+[PromptHDL] Reset functionality: PASS
+[PromptHDL] Enable control: PASS
+[PromptHDL] Timing: PASS
+
+[PromptHDL] Files saved to ./output/
 [PromptHDL] - counter_8bit.v (design)
 [PromptHDL] - counter_8bit_tb.v (testbench)
 [PromptHDL] - counter_8bit.vcd (waveform)
+[PromptHDL] - simulation.log (detailed output)
 ```
 
 ## 6. Technical Requirements
