@@ -130,6 +130,7 @@ Save to `{@artifacts_path}/plan.md`.
 ---
 
 ### [ ] Phase 2: Offline LLM Integration
+<!-- chat-id: a5c9c18e-e803-4180-8b99-5a82ac3553d7 -->
 
 #### [ ] Task 2.1: LLM Base Interface
 **Files**: `src/prompthdl/llm/base.py`

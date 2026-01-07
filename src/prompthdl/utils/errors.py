@@ -22,6 +22,12 @@ class ParsingError(PromptHDLError):
     pass
 
 
+class ValidationError(PromptHDLError):
+    """Raised when requirement validation fails"""
+
+    pass
+
+
 class LLMError(PromptHDLError):
     """Base exception for LLM-related errors"""
 
