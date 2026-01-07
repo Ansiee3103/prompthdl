@@ -318,6 +318,7 @@ Save to `{@artifacts_path}/plan.md`.
 ---
 
 ### [ ] Phase 5: Refinement Loop & Online LLM
+<!-- chat-id: 99cc74ec-2832-4faf-a749-1785b2b4b8e5 -->
 
 #### [ ] Task 5.1: OpenAI Client Integration
 **Files**: `src/prompthdl/llm/online.py`
