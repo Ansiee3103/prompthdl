@@ -159,7 +159,7 @@ module counter; endmodule
         with pytest.raises(LLMError) as exc_info:
             llm._extract_code_blocks(response)
 
-        assert "Expected 2 Verilog code blocks" in str(exc_info.value)
+        assert "Expected at least 2 Verilog code blocks" in str(exc_info.value)
 
     def test_extract_code_blocks_empty_content(self):
         response = """

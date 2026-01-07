@@ -98,6 +98,14 @@ class OfflineLLM(LLMInterface):
         except ollama.ResponseError as e:
             logger.error(f"Ollama API error: {e}")
             raise LLMError(f"Ollama API error: {e}") from e
+        except (ConnectionError, TimeoutError) as e:
+            logger.error(f"Connection/timeout error: {e}")
+            raise LLMError(f"Failed to connect to Ollama: {e}") from e
+        except KeyError as e:
+            logger.error(f"Invalid response format: {e}")
+            raise LLMError(f"Invalid response format from Ollama: {e}") from e
+        except LLMError:
+            raise
         except Exception as e:
             logger.error(f"Unexpected error calling Ollama: {e}")
             raise LLMError(f"Failed to call Ollama: {e}") from e
@@ -107,9 +115,13 @@ class OfflineLLM(LLMInterface):
         requirement_spec: RequirementSpec,
         timeout: Optional[int] = None,
     ) -> CodeArtifact:
+        from ..parser.validator import RequirementValidator
+        
         logger.info(
             f"Generating code for module: {requirement_spec.module_name}"
         )
+        
+        RequirementValidator.validate_or_raise(requirement_spec)
 
         user_prompt = build_generation_prompt(requirement_spec)
         logger.debug(f"Generation prompt:\n{user_prompt}")

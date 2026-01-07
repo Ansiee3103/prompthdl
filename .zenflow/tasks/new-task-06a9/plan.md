@@ -248,6 +248,7 @@ Save to `{@artifacts_path}/plan.md`.
 ---
 
 ### [ ] Phase 4: Verification & VCD Analysis
+<!-- chat-id: 752b8dd3-57de-4880-a741-32f9ec816ba6 -->
 
 #### [ ] Task 4.1: VCD Parser Integration
 **Files**: `src/prompthdl/simulation/vcd_parser.py`
