@@ -20,7 +20,8 @@ Create a Product Requirements Document (PRD) based on the feature description.
 
 Save the PRD to `{@artifacts_path}/requirements.md`.
 
-### [ ] Step: Technical Specification
+### [x] Step: Technical Specification
+<!-- chat-id: 184833b2-648c-4ba1-af2a-bfd4b3d8d551 -->
 
 Create a technical specification based on the PRD in `{@artifacts_path}/requirements.md`.
 
