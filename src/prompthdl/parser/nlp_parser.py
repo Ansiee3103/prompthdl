@@ -88,6 +88,8 @@ class NLPParser:
 
     @staticmethod
     def _extract_module_name(prompt: str) -> str:
+        from .validator import RequirementValidator
+        
         prompt_lower = prompt.lower()
 
         patterns = [
@@ -100,17 +102,23 @@ class NLPParser:
             match = re.search(pattern, prompt_lower)
             if match:
                 name = match.group(1)
-                logger.debug(f"Extracted module name from pattern: {name}")
-                return name
+                if RequirementValidator._validate_module_name(name):
+                    logger.debug(f"Extracted module name from pattern: {name}")
+                    return name
+                else:
+                    logger.warning(f"Extracted invalid module name: {name}, continuing search")
 
         first_word_match = re.match(r"^(\w+)", prompt)
         if first_word_match:
             potential_name = first_word_match.group(1).lower()
-            logger.debug(f"Using first word as module name: {potential_name}")
-            return potential_name
+            if RequirementValidator._validate_module_name(potential_name):
+                logger.debug(f"Using first word as module name: {potential_name}")
+                return potential_name
+            else:
+                logger.warning(f"First word is not a valid module name: {potential_name}")
 
-        logger.warning("Could not extract module name, using default")
-        return "top_module"
+        logger.warning("Could not extract valid module name, using default")
+        return "design_module"
 
     @staticmethod
     def _extract_ports(prompt: str) -> list[Port]:

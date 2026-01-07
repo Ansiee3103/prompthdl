@@ -192,10 +192,10 @@ Save to `{@artifacts_path}/plan.md`.
 
 ---
 
-### [ ] Phase 3: Compilation & Simulation
+### [x] Phase 3: Compilation & Simulation
 <!-- chat-id: dfb7152f-d77f-4dcc-bdd2-204478c33b81 -->
 
-#### [ ] Task 3.1: Icarus Verilog Compiler Wrapper
+#### [x] Task 3.1: Icarus Verilog Compiler Wrapper
 **Files**: `src/prompthdl/verilog/compiler.py`
 - Implement iverilog subprocess wrapper
 - Add compilation command builder
@@ -206,7 +206,7 @@ Save to `{@artifacts_path}/plan.md`.
 
 **Verification**: Compile reference Verilog files successfully, parse errors correctly
 
-#### [ ] Task 3.2: VVP Simulator Wrapper
+#### [x] Task 3.2: VVP Simulator Wrapper
 **Files**: `src/prompthdl/verilog/simulator.py`
 - Implement vvp subprocess wrapper
 - Execute compiled simulations
@@ -217,7 +217,7 @@ Save to `{@artifacts_path}/plan.md`.
 
 **Verification**: Simulate reference designs, generate VCD files
 
-#### [ ] Task 3.3: Verilog Code Validator
+#### [x] Task 3.3: Verilog Code Validator
 **Files**: `src/prompthdl/verilog/validator.py`
 - Basic syntax validation before compilation
 - Check for required testbench elements ($dumpfile, $dumpvars)
@@ -225,7 +225,7 @@ Save to `{@artifacts_path}/plan.md`.
 
 **Verification**: Detect common syntax errors before compilation
 
-#### [ ] Task 3.4: Testbench Templates
+#### [x] Task 3.4: Testbench Templates
 **Files**: `src/prompthdl/verilog/templates.py`
 - Create testbench skeleton templates
 - Add VCD generation boilerplate
@@ -234,7 +234,7 @@ Save to `{@artifacts_path}/plan.md`.
 
 **Verification**: Templates render valid testbench code
 
-#### [ ] Task 3.5: Unit Tests for Compilation/Simulation
+#### [x] Task 3.5: Unit Tests for Compilation/Simulation
 **Files**: `tests/test_compiler.py`, `tests/test_simulator.py`, `tests/fixtures/reference_designs/`
 - Test successful compilation
 - Test syntax error detection

@@ -4,6 +4,7 @@ from typing import Optional
 
 import ollama
 
+from ..core.config import PromptHDLConfig
 from ..core.models import CodeArtifact, LLMMode, RequirementSpec
 from ..utils.errors import LLMError
 from ..utils.logger import get_logger
@@ -16,23 +17,29 @@ logger = get_logger(__name__)
 class OfflineLLM(LLMInterface):
     def __init__(
         self,
-        model: str = "deepseek-coder:6.7b",
+        model: Optional[str] = None,
         host: Optional[str] = None,
+        config: Optional[PromptHDLConfig] = None,
     ):
-        self.model = model
-        self.host = host
-        logger.info(f"Initialized OfflineLLM with model: {model}")
+        if config:
+            self.model = model or config.offline_model
+            self.host = host or config.ollama_host
+        else:
+            self.model = model or "deepseek-coder:6.7b"
+            self.host = host
+        
+        logger.info(f"Initialized OfflineLLM with model: {self.model}")
 
     def _extract_code_blocks(self, response_text: str) -> tuple[str, str]:
         code_blocks = re.findall(
-            r"```(?:verilog)?\n(.*?)```",
+            r"```(?:verilog)?\s*(.*?)```",
             response_text,
             re.DOTALL | re.IGNORECASE,
         )
 
         if len(code_blocks) < 2:
             raise LLMError(
-                f"Expected 2 Verilog code blocks (design and testbench), "
+                f"Expected at least 2 Verilog code blocks (design and testbench), "
                 f"but found {len(code_blocks)}. Response may be malformed."
             )
 
@@ -46,6 +53,9 @@ class OfflineLLM(LLMInterface):
             f"Extracted design code ({len(design_code)} chars) "
             f"and testbench code ({len(testbench_code)} chars)"
         )
+        
+        if len(code_blocks) > 2:
+            logger.info(f"Found {len(code_blocks)} code blocks, using first 2")
 
         return design_code, testbench_code
 
