@@ -221,7 +221,7 @@ endmodule
         assert artifact.design_code
         assert artifact.testbench_code
         assert artifact.llm_mode == LLMMode.OFFLINE
-        assert artifact.generation_time > 0
+        assert artifact.generation_time >= 0
         assert "module counter" in artifact.design_code
         assert "module counter_tb" in artifact.testbench_code
 

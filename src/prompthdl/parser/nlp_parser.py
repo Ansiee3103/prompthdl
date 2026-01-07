@@ -182,6 +182,12 @@ class NLPParser:
     def _classify_complexity(prompt: str) -> DesignComplexity:
         prompt_lower = prompt.lower()
 
+        weights = {
+            DesignComplexity.SIMPLE: 1,
+            DesignComplexity.MODERATE: 2,
+            DesignComplexity.COMPLEX: 3,
+        }
+
         scores = {
             DesignComplexity.SIMPLE: 0,
             DesignComplexity.MODERATE: 0,
@@ -191,15 +197,21 @@ class NLPParser:
         for complexity, keywords in NLPParser.COMPLEXITY_KEYWORDS.items():
             for keyword in keywords:
                 if keyword in prompt_lower:
-                    scores[complexity] += 1
+                    scores[complexity] += weights[complexity]
 
         max_score = max(scores.values())
         if max_score == 0:
             logger.debug("No complexity keywords found, defaulting to SIMPLE")
             return DesignComplexity.SIMPLE
 
-        for complexity, score in scores.items():
-            if score == max_score:
+        priority_order = [
+            DesignComplexity.COMPLEX,
+            DesignComplexity.MODERATE,
+            DesignComplexity.SIMPLE,
+        ]
+
+        for complexity in priority_order:
+            if scores[complexity] == max_score:
                 logger.debug(f"Classified complexity as: {complexity.value}")
                 return complexity
 

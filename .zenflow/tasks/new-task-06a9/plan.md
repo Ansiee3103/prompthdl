@@ -129,10 +129,10 @@ Save to `{@artifacts_path}/plan.md`.
 
 ---
 
-### [ ] Phase 2: Offline LLM Integration
+### [x] Phase 2: Offline LLM Integration
 <!-- chat-id: a5c9c18e-e803-4180-8b99-5a82ac3553d7 -->
 
-#### [ ] Task 2.1: LLM Base Interface
+#### [x] Task 2.1: LLM Base Interface
 **Files**: `src/prompthdl/llm/base.py`
 - Implement abstract `LLMInterface` class
 - Define `generate_code()` method signature
@@ -140,7 +140,7 @@ Save to `{@artifacts_path}/plan.md`.
 
 **Verification**: Interface compiles, can be subclassed
 
-#### [ ] Task 2.2: Prompt Templates
+#### [x] Task 2.2: Prompt Templates
 **Files**: `src/prompthdl/llm/prompts.py`
 - Implement system prompt template
 - Implement initial generation prompt template
@@ -150,7 +150,7 @@ Save to `{@artifacts_path}/plan.md`.
 
 **Verification**: Templates render correctly with sample data
 
-#### [ ] Task 2.3: Ollama Client Integration
+#### [x] Task 2.3: Ollama Client Integration
 **Files**: `src/prompthdl/llm/offline.py`
 - Implement `OfflineLLM` class extending `LLMInterface`
 - Integrate ollama-python library
@@ -161,7 +161,7 @@ Save to `{@artifacts_path}/plan.md`.
 
 **Verification**: Mock test generates Verilog code from prompt
 
-#### [ ] Task 2.4: Requirement Parser
+#### [x] Task 2.4: Requirement Parser
 **Files**: `src/prompthdl/parser/nlp_parser.py`, `src/prompthdl/parser/validator.py`
 - Implement NLP parsing to extract module specs from natural language
 - Extract module name, ports, functionality
@@ -171,8 +171,8 @@ Save to `{@artifacts_path}/plan.md`.
 
 **Verification**: Parse 5+ example prompts successfully, extract correct specs
 
-#### [ ] Task 2.5: Code File Generation
-**Files**: Update `src/prompthdl/llm/offline.py`
+#### [x] Task 2.5: Code File Generation
+**Files**: `src/prompthdl/llm/code_writer.py`
 - Parse LLM response into design and testbench code
 - Save design file (`<module_name>.v`)
 - Save testbench file (`<module_name>_tb.v`)
@@ -180,7 +180,7 @@ Save to `{@artifacts_path}/plan.md`.
 
 **Verification**: Generate and save files for sample prompts
 
-#### [ ] Task 2.6: Unit Tests for LLM Module
+#### [x] Task 2.6: Unit Tests for LLM Module
 **Files**: `tests/test_parser.py`, `tests/test_llm.py`
 - Test requirement parsing
 - Test prompt template rendering
