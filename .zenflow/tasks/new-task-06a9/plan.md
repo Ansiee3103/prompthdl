@@ -193,6 +193,7 @@ Save to `{@artifacts_path}/plan.md`.
 ---
 
 ### [ ] Phase 3: Compilation & Simulation
+<!-- chat-id: dfb7152f-d77f-4dcc-bdd2-204478c33b81 -->
 
 #### [ ] Task 3.1: Icarus Verilog Compiler Wrapper
 **Files**: `src/prompthdl/verilog/compiler.py`
