@@ -80,23 +80,28 @@ PromptHDL aims to accelerate hardware design workflows by enabling engineers to 
 - Incomplete module definitions
 
 ### 4.4 Simulation & Error Correction
-**Description**: Automatically compile, simulate, and analyze generated Verilog code without user intervention.
+**Description**: Automatically compile with Icarus Verilog, simulate, and analyze waveforms with GTKWave without user intervention.
 
 **Requirements**:
-- **Simulation Tools**:
-  - Icarus Verilog (iverilog) for compilation and simulation
-  - GTKWave for waveform generation and analysis
+- **Compilation Tool**: Icarus Verilog (iverilog + vvp)
+  - Compile design and testbench using `iverilog`
+  - Execute simulation using `vvp` to generate VCD waveform file
+- **Simulation Analysis Tool**: GTKWave
+  - Automatically open and analyze generated VCD waveforms
+  - Parse waveform data for functional verification
+  - Extract signal transitions and timing information
 - **Automated Process**:
-  1. Compile design and testbench with iverilog
-  2. Execute simulation automatically and generate VCD waveform file
-  3. Parse simulation output for errors/warnings
-  4. Analyze waveform patterns for functional correctness
-  5. Extract specific error details (line numbers, signal mismatches)
-  6. Display human-readable simulation results (signal traces, timing info)
+  1. Compile design and testbench with `iverilog`
+  2. Run simulation with `vvp` to generate VCD file
+  3. Automatically launch GTKWave to analyze waveforms (or parse VCD programmatically)
+  4. Parse simulation output and waveform for errors/warnings
+  5. Analyze signal patterns for functional correctness
+  6. Extract specific error details (line numbers, signal mismatches)
+  7. Display human-readable simulation results (signal traces, timing info)
 - **Output Display**:
-  - Show key signal transitions and values
+  - Show key signal transitions and values from GTKWave analysis
   - Display testbench assertion results (PASS/FAIL)
-  - Present timing information
+  - Present timing information extracted from waveforms
   - Summarize functional behavior in plain language
 - **Error Reporting**: Provide detailed error context back to LLM for correction
 - **Timeout Handling**: Kill simulations exceeding 60 seconds
@@ -184,14 +189,15 @@ prompthdl "Build a PWM generator" --verbose --show-waveform
 - **Python**: 3.9+ (primary implementation language)
 - **Offline LLM**: DeepSeek Coder 6.7B or CodeLlama 13B (via llama.cpp or Ollama)
 - **Online API**: OpenAI API (GPT-4/GPT-4-Turbo)
-- **Simulation Tools**: 
-  - Icarus Verilog (iverilog, vvp)
-  - GTKWave (optional, for visualization)
+- **Compilation Tool**: 
+  - Icarus Verilog (iverilog for compilation, vvp for simulation execution)
+- **Simulation Analysis Tool**:
+  - GTKWave (for waveform visualization and automated analysis)
 - **Libraries**: 
   - LLM inference engine (transformers, llama-cpp-python, or ollama-python)
   - OpenAI Python SDK
   - Click or argparse (CLI framework)
-  - VCD parser (pyDigitalWaveTools or vcdvcd)
+  - VCD parser (pyDigitalWaveTools or vcdvcd) for programmatic waveform analysis
 
 ### 6.2 Performance Requirements
 - Initial code generation: < 30 seconds (offline)
@@ -213,7 +219,9 @@ prompthdl "Build a PWM generator" --verbose --show-waveform
 ## 7. Configuration & Setup
 
 ### 7.1 Installation Requirements
-- User must pre-install Icarus Verilog and GTKWave
+- **Required External Tools** (user must pre-install):
+  - Icarus Verilog (iverilog + vvp) for compilation and simulation
+  - GTKWave for waveform analysis
 - Offline LLM model auto-downloaded on first run (with user consent)
 - OpenAI API key provided via environment variable or config file
 
@@ -288,6 +296,8 @@ Support `prompthdl.config.json`:
 ### 11.2 Constraints
 - Offline LLM model size limited by user's hardware capabilities
 - Online API usage subject to rate limits and costs
+- Compilation performed by Icarus Verilog (iverilog/vvp)
+- Waveform analysis performed by GTKWave
 - Simulation complexity limited by Icarus Verilog capabilities
 - Generated code targets synthesis tools (not behavioral simulation only)
 
