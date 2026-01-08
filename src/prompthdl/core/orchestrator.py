@@ -330,11 +330,32 @@ def run_pipeline(prompt: str, config) -> PipelineResult:
         print_info(f"Ports: {len(requirement_spec.ports)} detected")
 
     print_header("Phase 2: Setting Up LLM Manager")
-    llm_manager = LLMManager(
-        config=config,
+    from ..llm.offline import OfflineLLM
+    from ..llm.online import OnlineLLM
+    from ..llm.strategy import RetryStrategy
+    
+    # Create offline LLM
+    offline_llm = OfflineLLM(config=config)
+    
+    # Create online LLM if enabled
+    online_llm = None
+    if config.allow_online and config.openai_api_key:
+        online_llm = OnlineLLM(config=config, user_consent=True)
+    
+    # Create retry strategy
+    strategy = RetryStrategy(
+        max_iterations=config.max_iterations,
         max_offline_attempts=config.max_iterations - 1,
-        max_total_attempts=config.max_iterations,
+        allow_online=config.allow_online and bool(config.openai_api_key),
     )
+    
+    # Create LLM manager
+    llm_manager = LLMManager(
+        offline_llm=offline_llm,
+        online_llm=online_llm,
+        strategy=strategy,
+    )
+    
     print_info(f"Offline model: {config.offline_model}")
     if config.allow_online and config.openai_api_key:
         print_info(f"Online model: {config.online_model} (fallback enabled)")

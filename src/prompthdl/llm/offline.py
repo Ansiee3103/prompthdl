@@ -28,6 +28,12 @@ class OfflineLLM(LLMInterface):
             self.model = model or "deepseek-coder:6.7b"
             self.host = host
 
+        # Create Ollama client with host if specified
+        if self.host:
+            self.client = ollama.Client(host=self.host)
+        else:
+            self.client = ollama.Client()
+
         logger.info(f"Initialized OfflineLLM with model: {self.model}")
 
     def _extract_code_blocks(self, response_text: str) -> tuple[str, str]:
@@ -77,11 +83,7 @@ class OfflineLLM(LLMInterface):
             if timeout:
                 options["timeout"] = timeout
 
-            kwargs = {"model": self.model, "messages": messages}
-            if self.host:
-                kwargs["host"] = self.host
-
-            response = ollama.chat(**kwargs)
+            response = self.client.chat(model=self.model, messages=messages)
 
             elapsed = time.time() - start_time
             logger.info(f"Ollama API call completed in {elapsed:.2f}s")
