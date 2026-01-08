@@ -33,12 +33,11 @@ class RetryStrategy:
     def should_escalate_to_online(self) -> bool:
         if not self.allow_online:
             return False
-        
+
         offline_failures = sum(
-            1 for h in self.history 
-            if h.mode == LLMMode.OFFLINE and not h.success
+            1 for h in self.history if h.mode == LLMMode.OFFLINE and not h.success
         )
-        
+
         return offline_failures >= self.max_offline_attempts
 
     def get_next_mode(self) -> LLMMode:
@@ -58,7 +57,7 @@ class RetryStrategy:
     ):
         self.current_iteration += 1
         self.current_mode = mode
-        
+
         self.history.append(
             RetryHistory(
                 iteration=self.current_iteration,
@@ -68,7 +67,7 @@ class RetryStrategy:
                 artifact=artifact,
             )
         )
-        
+
         logger.debug(
             f"Recorded attempt {self.current_iteration}/{self.max_iterations}: "
             f"mode={mode.value}, success={success}"
@@ -78,7 +77,7 @@ class RetryStrategy:
         offline_attempts = sum(1 for h in self.history if h.mode == LLMMode.OFFLINE)
         online_attempts = sum(1 for h in self.history if h.mode == LLMMode.ONLINE)
         successful_attempts = sum(1 for h in self.history if h.success)
-        
+
         return {
             "total_iterations": self.current_iteration,
             "offline_attempts": offline_attempts,
@@ -99,7 +98,7 @@ class LLMManager:
         self.offline_llm = offline_llm
         self.online_llm = online_llm
         self.strategy = strategy or RetryStrategy()
-        
+
         logger.info(
             f"Initialized LLMManager with max_iterations={self.strategy.max_iterations}, "
             f"allow_online={self.strategy.allow_online}"
@@ -108,9 +107,7 @@ class LLMManager:
     def _get_llm(self, mode: LLMMode) -> LLMInterface:
         if mode == LLMMode.ONLINE:
             if not self.online_llm:
-                raise LLMError(
-                    "Online LLM not configured. Cannot escalate to online mode."
-                )
+                raise LLMError("Online LLM not configured. Cannot escalate to online mode.")
             return self.online_llm
         return self.offline_llm
 
@@ -121,7 +118,7 @@ class LLMManager:
     ) -> CodeArtifact:
         mode = self.strategy.get_next_mode()
         llm = self._get_llm(mode)
-        
+
         try:
             artifact = llm.generate_code(requirement_spec, timeout)
             self.strategy.record_attempt(
@@ -147,7 +144,7 @@ class LLMManager:
     ) -> CodeArtifact:
         mode = self.strategy.get_next_mode()
         llm = self._get_llm(mode)
-        
+
         try:
             artifact = llm.refine_code(
                 requirement_spec,

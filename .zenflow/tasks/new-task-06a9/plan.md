@@ -374,9 +374,10 @@ Save to `{@artifacts_path}/plan.md`.
 
 ---
 
-### [ ] Phase 6: CLI Polish & Production Readiness
+### [x] Phase 6: CLI Polish & Production Readiness
+<!-- chat-id: a5a1f349-f426-4517-aceb-11353f593cff -->
 
-#### [ ] Task 6.1: Rich CLI Output Enhancement
+#### [x] Task 6.1: Rich CLI Output Enhancement
 **Files**: Update `src/prompthdl/cli/output.py`, `src/prompthdl/core/orchestrator.py`
 - Add colored output for different stages
 - Implement progress bars for long operations
@@ -387,7 +388,7 @@ Save to `{@artifacts_path}/plan.md`.
 
 **Verification**: Manual CLI testing with various prompts
 
-#### [ ] Task 6.2: User Consent & Privacy
+#### [x] Task 6.2: User Consent & Privacy
 **Files**: Update `src/prompthdl/llm/online.py`, `src/prompthdl/cli/commands.py`
 - Implement consent prompt before online API usage
 - Add --allow-online flag
@@ -397,7 +398,7 @@ Save to `{@artifacts_path}/plan.md`.
 
 **Verification**: Test consent flow
 
-#### [ ] Task 6.3: Configuration File Support
+#### [x] Task 6.3: Configuration File Support
 **Files**: Update `src/prompthdl/core/config.py`, `src/prompthdl/cli/commands.py`
 - Implement --config flag
 - Load prompthdl.config.json from working directory
@@ -406,7 +407,7 @@ Save to `{@artifacts_path}/plan.md`.
 
 **Verification**: Test config loading from file
 
-#### [ ] Task 6.4: Error Messages & Help Text
+#### [x] Task 6.4: Error Messages & Help Text
 **Files**: Update `src/prompthdl/cli/commands.py`, all error handlers
 - Improve error messages with actionable suggestions
 - Add detailed --help text
@@ -416,7 +417,7 @@ Save to `{@artifacts_path}/plan.md`.
 
 **Verification**: Review all error paths, ensure helpful messages
 
-#### [ ] Task 6.5: Example Prompts & Documentation
+#### [x] Task 6.5: Example Prompts & Documentation
 **Files**: `examples/simple_counter.txt`, `examples/alu_8bit.txt`, `examples/uart_tx.txt`
 - Create 10+ example prompt files
 - Cover simple to complex designs
@@ -425,7 +426,7 @@ Save to `{@artifacts_path}/plan.md`.
 
 **Verification**: Test all examples successfully generate code
 
-#### [ ] Task 6.6: Dependency Checking
+#### [x] Task 6.6: Dependency Checking
 **Files**: `src/prompthdl/utils/dependencies.py`, update `src/prompthdl/cli/commands.py`
 - Check for iverilog at startup
 - Check for vvp at startup
@@ -436,7 +437,7 @@ Save to `{@artifacts_path}/plan.md`.
 
 **Verification**: Test with missing dependencies, verify helpful messages
 
-#### [ ] Task 6.7: Final Testing & Quality Assurance
+#### [x] Task 6.7: Final Testing & Quality Assurance
 **Files**: All test files
 - Run full test suite: `pytest tests/ -v --cov=src/prompthdl`
 - Ensure code coverage > 85%
@@ -447,7 +448,7 @@ Save to `{@artifacts_path}/plan.md`.
 
 **Verification**: All checks pass, coverage meets target
 
-#### [ ] Task 6.8: Documentation Finalization
+#### [x] Task 6.8: Documentation Finalization
 **Files**: `README.md`, `INSTALL.md`, `USAGE.md`
 - Complete README with installation, usage, examples
 - Add architecture diagram

@@ -37,15 +37,47 @@ class OnlineLLM(LLMInterface):
 
         self.user_consent = user_consent
         self.client = OpenAI(api_key=self.api_key)
-        
+
         logger.info(f"Initialized OnlineLLM with model: {self.model}")
 
-    def _check_consent(self):
+    def _check_consent(self, prompt_preview: Optional[str] = None):
+        """Check and request user consent for online API usage."""
         if not self.user_consent:
             raise LLMError(
                 "User consent required for online API usage. "
                 "Use --allow-online flag to enable online LLM refinement."
             )
+
+        if prompt_preview and not hasattr(self, "_consent_given"):
+            from rich.console import Console
+            from rich.panel import Panel
+
+            console = Console()
+            console.print()
+            console.print(
+                Panel(
+                    "[yellow]⚠ Online LLM Usage[/yellow]\n\n"
+                    "You are about to send data to OpenAI's API.\n\n"
+                    "[bold]Data to be transmitted:[/bold]\n"
+                    f"• Hardware requirements and specifications\n"
+                    f"• Generated Verilog code (for refinement)\n"
+                    f"• Compilation/simulation errors\n\n"
+                    "[bold]Privacy Notes:[/bold]\n"
+                    "• Data will be sent to OpenAI servers\n"
+                    "• OpenAI's privacy policy applies\n"
+                    "• Do not include sensitive/proprietary information\n\n"
+                    f"[dim]Preview: {prompt_preview[:100]}...[/dim]",
+                    title="Privacy Notice",
+                    border_style="yellow",
+                )
+            )
+
+            response = input("\nContinue with online API usage? [y/N]: ").strip().lower()
+            if response not in ["y", "yes"]:
+                raise LLMError("User declined online API usage")
+
+            self._consent_given = True
+            logger.info("User consent obtained for online API usage")
 
     def _extract_code_blocks(self, response_text: str) -> tuple[str, str]:
         code_blocks = re.findall(
@@ -70,7 +102,7 @@ class OnlineLLM(LLMInterface):
             f"Extracted design code ({len(design_code)} chars) "
             f"and testbench code ({len(testbench_code)} chars)"
         )
-        
+
         if len(code_blocks) > 2:
             logger.info(f"Found {len(code_blocks)} code blocks, using first 2")
 
@@ -96,7 +128,7 @@ class OnlineLLM(LLMInterface):
                 "temperature": 0.2,
                 "max_tokens": 4000,
             }
-            
+
             if timeout:
                 kwargs["timeout"] = timeout
 
@@ -117,7 +149,7 @@ class OnlineLLM(LLMInterface):
         except RateLimitError as e:
             logger.error(f"OpenAI rate limit exceeded: {e}")
             raise LLMError(
-                f"OpenAI rate limit exceeded. Please try again later or check your quota."
+                "OpenAI rate limit exceeded. Please try again later or check your quota."
             ) from e
         except OpenAIError as e:
             logger.error(f"OpenAI API error: {e}")
@@ -137,13 +169,12 @@ class OnlineLLM(LLMInterface):
         timeout: Optional[int] = None,
     ) -> CodeArtifact:
         from ..parser.validator import RequirementValidator
-        
-        self._check_consent()
-        
-        logger.info(
-            f"Generating code for module: {requirement_spec.module_name} (using OpenAI)"
-        )
-        
+
+        preview = f"Module: {requirement_spec.module_name}, Desc: {requirement_spec.description[:100] if requirement_spec.description else 'N/A'}"
+        self._check_consent(preview)
+
+        logger.info(f"Generating code for module: {requirement_spec.module_name} (using OpenAI)")
+
         RequirementValidator.validate_or_raise(requirement_spec)
 
         user_prompt = build_generation_prompt(requirement_spec)
@@ -164,9 +195,7 @@ class OnlineLLM(LLMInterface):
                 generation_time=generation_time,
             )
 
-            logger.info(
-                f"Code generation completed in {generation_time:.2f}s (using OpenAI)"
-            )
+            logger.info(f"Code generation completed in {generation_time:.2f}s (using OpenAI)")
             return artifact
 
         except LLMError:
@@ -182,11 +211,10 @@ class OnlineLLM(LLMInterface):
         error_feedback: str,
         timeout: Optional[int] = None,
     ) -> CodeArtifact:
-        self._check_consent()
-        
-        logger.info(
-            f"Refining code for module: {requirement_spec.module_name} (using OpenAI)"
-        )
+        preview = f"Refining {requirement_spec.module_name} - Error: {error_feedback[:100] if error_feedback else 'N/A'}"
+        self._check_consent(preview)
+
+        logger.info(f"Refining code for module: {requirement_spec.module_name} (using OpenAI)")
 
         user_prompt = build_refinement_prompt(
             requirement_spec,
@@ -211,9 +239,7 @@ class OnlineLLM(LLMInterface):
                 generation_time=generation_time,
             )
 
-            logger.info(
-                f"Code refinement completed in {generation_time:.2f}s (using OpenAI)"
-            )
+            logger.info(f"Code refinement completed in {generation_time:.2f}s (using OpenAI)")
             return artifact
 
         except LLMError:

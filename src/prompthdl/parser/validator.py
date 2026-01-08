@@ -49,9 +49,7 @@ class RequirementValidator:
             )
 
         if spec.module_name.lower() in RequirementValidator.RESERVED_KEYWORDS:
-            errors.append(
-                f"Module name '{spec.module_name}' is a Verilog reserved keyword."
-            )
+            errors.append(f"Module name '{spec.module_name}' is a Verilog reserved keyword.")
 
         for port in spec.ports:
             if not RequirementValidator._validate_port_name(port.name):
@@ -61,23 +59,15 @@ class RequirementValidator:
                 )
 
             if port.name.lower() in RequirementValidator.RESERVED_KEYWORDS:
-                errors.append(
-                    f"Port name '{port.name}' is a Verilog reserved keyword."
-                )
+                errors.append(f"Port name '{port.name}' is a Verilog reserved keyword.")
 
             if port.width < 1:
-                errors.append(
-                    f"Port '{port.name}' has invalid width {port.width}. Must be >= 1."
-                )
+                errors.append(f"Port '{port.name}' has invalid width {port.width}. Must be >= 1.")
 
         port_names = [p.name for p in spec.ports]
         if len(port_names) != len(set(port_names)):
-            duplicates = [
-                name for name in port_names if port_names.count(name) > 1
-            ]
-            errors.append(
-                f"Duplicate port names found: {', '.join(set(duplicates))}"
-            )
+            duplicates = [name for name in port_names if port_names.count(name) > 1]
+            errors.append(f"Duplicate port names found: {', '.join(set(duplicates))}")
 
         if not spec.functionality or len(spec.functionality.strip()) < 10:
             errors.append(

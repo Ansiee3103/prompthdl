@@ -1,7 +1,6 @@
 import shutil
 import tempfile
 from pathlib import Path
-from typing import Optional
 
 from .errors import FileIOError
 from .logger import get_logger

@@ -1,0 +1,14 @@
+Create a simple FIFO (First In First Out) buffer:
+- Module name: fifo_8x4
+- Clock input (clk)
+- Reset input (rst)
+- Write enable (wr_en)
+- Read enable (rd_en)
+- 8-bit data input (data_in[7:0])
+- 8-bit data output (data_out[7:0])
+- Full flag output (full)
+- Empty flag output (empty)
+- Depth: 4 entries
+- Width: 8 bits
+- Writes data when wr_en is high and not full
+- Reads data when rd_en is high and not empty

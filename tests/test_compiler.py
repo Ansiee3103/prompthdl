@@ -1,9 +1,10 @@
-import pytest
-from pathlib import Path
 import shutil
+from pathlib import Path
 
-from prompthdl.verilog.compiler import VerilogCompiler
+import pytest
+
 from prompthdl.utils.errors import CompilationError
+from prompthdl.verilog.compiler import VerilogCompiler
 
 
 @pytest.fixture

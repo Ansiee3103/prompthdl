@@ -1,0 +1,18 @@
+Create an 8-bit Arithmetic Logic Unit (ALU) with these operations:
+- Module name: alu_8bit
+- Two 8-bit inputs: a[7:0], b[7:0]
+- 3-bit operation select: op[2:0]
+- 8-bit result output: result[7:0]
+- Zero flag output: zero
+
+Operations (based on op):
+- 000: ADD (a + b)
+- 001: SUB (a - b)
+- 010: AND (a & b)
+- 011: OR (a | b)
+- 100: XOR (a ^ b)
+- 101: NOT (~a)
+- 110: Shift left (a << 1)
+- 111: Shift right (a >> 1)
+
+Zero flag should be 1 when result is 0

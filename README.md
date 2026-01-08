@@ -85,6 +85,20 @@ Or create `prompthdl.config.json`:
 
 ## Usage
 
+### Check Dependencies
+
+Before using PromptHDL, verify all dependencies are installed:
+
+```bash
+prompthdl check-deps
+```
+
+This will check for:
+- Icarus Verilog (iverilog, vvp)
+- GTKWave (optional)
+- Ollama and models
+- Python libraries
+
 ### Basic Usage
 
 ```bash
@@ -95,19 +109,25 @@ prompthdl "Create a 4-bit counter with synchronous reset"
 
 ```bash
 # Specify input file
-prompthdl --input requirements.txt
+prompthdl --input examples/01_simple_counter.txt
 
 # Specify output directory
 prompthdl --output ./my_designs "Create an 8-bit ALU"
 
-# Enable verbose logging
+# Enable verbose logging (shows detailed progress and verification results)
 prompthdl --verbose "Create a UART transmitter"
 
-# Allow online LLM for complex refinement
+# Allow online LLM for complex refinement (requires OpenAI API key)
 prompthdl --allow-online --openai-key sk-... "Create a complex FSM"
 
 # Show waveform after simulation
 prompthdl --show-waveform "Create a simple counter"
+
+# Customize iteration limits and timeouts
+prompthdl --max-iterations 8 --timeout 120 "Create an 8-bit multiplier"
+
+# Use different models
+prompthdl --offline-model deepseek-coder --online-model gpt-4 "Create a FIFO buffer"
 ```
 
 ### Using Configuration File
@@ -116,13 +136,35 @@ prompthdl --show-waveform "Create a simple counter"
 prompthdl --config my_config.json "Create a shift register"
 ```
 
+### Help and Documentation
+
+```bash
+# View all options
+prompthdl --help
+
+# View version
+prompthdl --version
+
+# Check dependencies
+prompthdl check-deps
+```
+
 ## Example Prompts
 
-See the `examples/` directory for sample prompts:
+See the `examples/` directory for 12+ sample prompts covering various design complexities:
 
-- `examples/simple_counter.txt` - Basic 4-bit counter
-- `examples/alu_8bit.txt` - 8-bit ALU with multiple operations
-- `examples/uart_tx.txt` - UART transmitter module
+- **Simple Designs**: Counters, flip-flops, full adders, multiplexers
+- **Moderate Designs**: ALU, shift registers, BCD counters, pulse generators, PWM
+- **Complex Designs**: FIFO buffers, UART modules, FSMs
+
+Run any example:
+```bash
+prompthdl --input examples/01_simple_counter.txt
+prompthdl --input examples/07_8bit_alu.txt --verbose
+prompthdl --input examples/10_fifo_buffer.txt --show-waveform
+```
+
+See `examples/README.md` for a complete list and tips on writing your own prompts.
 
 ## Output
 
@@ -161,6 +203,18 @@ ruff check src/ tests/
 black src/ tests/
 ```
 
+## How It Works
+
+1. **Parse Requirements**: Natural language prompt is analyzed to extract module specifications
+2. **Generate Code**: Offline LLM (DeepSeek Coder) generates initial Verilog design and testbench
+3. **Compile**: Icarus Verilog compiles the generated code
+4. **Simulate**: VVP runs the simulation and generates VCD waveform
+5. **Verify**: Analyzes simulation results, checks for errors
+6. **Refine** (if needed): If errors are found, the LLM refines the code based on error feedback
+7. **Escalate** (optional): Complex errors can trigger online LLM (GPT-4) for better refinement
+
+This feedback loop continues until the code passes verification or reaches the maximum iteration limit.
+
 ## Troubleshooting
 
 ### Ollama Connection Error
@@ -176,11 +230,80 @@ iverilog -v
 vvp -v
 ```
 
+Or run the dependency checker:
+```bash
+prompthdl check-deps
+```
+
 ### Model Not Found
 Pull the required model:
 ```bash
 ollama pull deepseek-coder
 ```
+
+### Online API Privacy Concerns
+PromptHDL will ask for explicit consent before sending any data to OpenAI. You can review:
+- What data will be transmitted
+- Privacy implications
+- Option to decline
+
+Use `--allow-online` flag and you'll be prompted before any API calls.
+
+### Simulation Timeout
+If your design is complex and simulation takes too long:
+```bash
+prompthdl --timeout 300 "your prompt here"  # 5 minutes
+```
+
+## Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                      User Interface (CLI)                    │
+└─────────────────┬───────────────────────────────────────────┘
+                  │
+                  ▼
+┌─────────────────────────────────────────────────────────────┐
+│                   NLP Parser & Validator                     │
+│  • Extract module specs    • Validate requirements           │
+└─────────────────┬───────────────────────────────────────────┘
+                  │
+                  ▼
+┌─────────────────────────────────────────────────────────────┐
+│                    Orchestrator Engine                       │
+│  • Manage pipeline   • Coordinate feedback loop              │
+└─────┬───────────────────────────────────────────────────────┘
+      │
+      ├──► LLM Manager (Offline → Online Escalation)
+      │    ├─ DeepSeek Coder (Ollama)
+      │    └─ GPT-4 (OpenAI) [Optional]
+      │
+      ├──► Verilog Compiler (iverilog)
+      │    └─ Syntax & compilation error detection
+      │
+      ├──► Simulator (vvp)
+      │    └─ Generate VCD waveforms
+      │
+      └──► Verifier
+           ├─ VCD analysis
+           ├─ Error classification
+           └─ Suggestion generation
+```
+
+## Configuration Options
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `offline_model` | `deepseek-coder` | Ollama model for offline generation |
+| `online_model` | `gpt-4` | OpenAI model for online refinement |
+| `ollama_host` | `http://localhost:11434` | Ollama server URL |
+| `openai_api_key` | `None` | OpenAI API key (from env or config) |
+| `max_iterations` | `5` | Maximum refinement attempts (1-10) |
+| `simulation_timeout` | `60` | Simulation timeout in seconds (10-600) |
+| `output_dir` | `./output` | Directory for generated files |
+| `verbose` | `false` | Enable detailed logging |
+| `auto_open_waveform` | `false` | Auto-open GTKWave after simulation |
+| `allow_online` | `false` | Enable online LLM usage |
 
 ## License
 
@@ -188,4 +311,16 @@ MIT License
 
 ## Contributing
 
-Contributions are welcome! Please open an issue or submit a pull request.
+Contributions are welcome! Please:
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes with tests
+4. Run `pytest`, `black`, and `ruff`
+5. Submit a pull request
+
+## Acknowledgments
+
+- [DeepSeek Coder](https://github.com/deepseek-ai/deepseek-coder) - Offline code generation model
+- [Ollama](https://ollama.ai/) - Local LLM runtime
+- [Icarus Verilog](http://iverilog.icarus.com/) - Open-source Verilog compiler
+- [GTKWave](http://gtkwave.sourceforge.net/) - Waveform viewer

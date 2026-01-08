@@ -2,8 +2,6 @@ import re
 from pathlib import Path
 from typing import Optional
 
-from ..core.models import ErrorType
-
 
 class ValidationResult:
     def __init__(self, valid: bool, errors: list[str], warnings: list[str]):
@@ -49,9 +47,7 @@ class VerilogValidator:
         open_begin = len(re.findall(r"\bbegin\b", code))
         close_end = len(re.findall(r"\bend\b", code))
         if open_begin != close_end:
-            errors.append(
-                f"Mismatch: {open_begin} 'begin' but {close_end} 'end'"
-            )
+            errors.append(f"Mismatch: {open_begin} 'begin' but {close_end} 'end'")
 
         if re.search(r"[^\w]if\s*\(.*\)\s*(?!begin)\w", code):
             warnings.append("Potential missing 'begin' after if statement")
@@ -67,7 +63,7 @@ class VerilogValidator:
             return ValidationResult(False, [f"File not found: {file_path}"], [])
 
         try:
-            with open(file_path, "r", encoding="utf-8") as f:
+            with open(file_path, encoding="utf-8") as f:
                 code = f.read()
             return VerilogValidator.validate_verilog_code(code, is_testbench)
         except Exception as e:

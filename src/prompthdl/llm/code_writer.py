@@ -1,5 +1,4 @@
 from pathlib import Path
-from typing import Optional
 
 from ..core.models import CodeArtifact, RequirementSpec
 from ..utils.errors import FileIOError
@@ -15,9 +14,7 @@ class CodeWriter:
         requirement_spec: RequirementSpec,
         output_dir: Path,
     ) -> CodeArtifact:
-        logger.info(
-            f"Saving code files to {output_dir} for module {requirement_spec.module_name}"
-        )
+        logger.info(f"Saving code files to {output_dir} for module {requirement_spec.module_name}")
 
         try:
             output_dir.mkdir(parents=True, exist_ok=True)
@@ -53,9 +50,7 @@ class CodeWriter:
         design_file: Path,
         testbench_file: Path,
     ) -> tuple[str, str]:
-        logger.info(
-            f"Reading code files: {design_file} and {testbench_file}"
-        )
+        logger.info(f"Reading code files: {design_file} and {testbench_file}")
 
         try:
             design_code = CodeWriter._read_file(design_file)
@@ -70,7 +65,7 @@ class CodeWriter:
     @staticmethod
     def _read_file(file_path: Path) -> str:
         try:
-            with open(file_path, "r", encoding="utf-8") as f:
+            with open(file_path, encoding="utf-8") as f:
                 return f.read()
         except Exception as e:
             raise FileIOError(f"Failed to read file {file_path}: {e}") from e

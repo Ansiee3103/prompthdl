@@ -1,7 +1,4 @@
-from typing import Optional
-
 from ..core.models import RequirementSpec
-
 
 SYSTEM_PROMPT = """You are an expert Verilog hardware design engineer. Your task is to generate clean, synthesizable Verilog code based on user requirements.
 
@@ -38,9 +35,7 @@ def build_generation_prompt(requirement_spec: RequirementSpec) -> str:
         for port in requirement_spec.ports:
             width_str = f"[{port.width-1}:0]" if port.width > 1 else ""
             desc_str = f" // {port.description}" if port.description else ""
-            prompt_parts.append(
-                f"  - {port.direction.value} {width_str} {port.name}{desc_str}"
-            )
+            prompt_parts.append(f"  - {port.direction.value} {width_str} {port.name}{desc_str}")
         prompt_parts.append("\n")
 
     if requirement_spec.additional_requirements:
@@ -49,9 +44,7 @@ def build_generation_prompt(requirement_spec: RequirementSpec) -> str:
             prompt_parts.append(f"  - {req}")
         prompt_parts.append("\n")
 
-    prompt_parts.append(
-        f"\nDesign Complexity: {requirement_spec.complexity.value.upper()}\n"
-    )
+    prompt_parts.append(f"\nDesign Complexity: {requirement_spec.complexity.value.upper()}\n")
 
     prompt_parts.append("\nProvide:")
     prompt_parts.append("1. Complete Verilog design module")
@@ -60,9 +53,7 @@ def build_generation_prompt(requirement_spec: RequirementSpec) -> str:
     prompt_parts.append("   - Proper timescale and clock generation (if needed)")
     prompt_parts.append("   - VCD dump generation ($dumpfile, $dumpvars)")
     prompt_parts.append("   - Display statements showing test results")
-    prompt_parts.append(
-        "   - Assertions or checks to verify correct behavior\n"
-    )
+    prompt_parts.append("   - Assertions or checks to verify correct behavior\n")
 
     return "\n".join(prompt_parts)
 
@@ -75,7 +66,7 @@ def build_refinement_prompt(
 ) -> str:
     prompt_parts = [
         "The previously generated Verilog code has errors. Please fix them.\n",
-        f"Original Requirements:",
+        "Original Requirements:",
         f"Module Name: {requirement_spec.module_name}",
         f"Functionality: {requirement_spec.functionality}\n",
         "Previous Design Code:",

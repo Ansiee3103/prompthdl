@@ -1,0 +1,10 @@
+Implement a pulse generator:
+- Module name: pulse_gen
+- Clock input (clk)
+- Reset input (rst)
+- Trigger input (trigger)
+- Pulse output (pulse)
+- 8-bit width parameter for pulse duration
+- Generates a pulse of specified width when triggered
+- Pulse is high for the duration, then returns low
+- Ignores new triggers while pulse is active

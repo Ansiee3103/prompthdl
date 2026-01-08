@@ -1,12 +1,11 @@
 import re
-from pathlib import Path
 from typing import Optional
 
 from prompthdl.core.models import (
     CompilationResult,
     ErrorType,
-    SimulationResult,
     SignalAnalysis,
+    SimulationResult,
     VerificationResult,
 )
 from prompthdl.simulation.vcd_parser import VCDParser
@@ -260,9 +259,7 @@ class Verifier:
             return verification.error_type
 
         if not compilation or not compilation.success:
-            return self._classify_compilation_errors(
-                compilation.errors if compilation else []
-            )
+            return self._classify_compilation_errors(compilation.errors if compilation else [])
 
         if not simulation or not simulation.success:
             if simulation and simulation.timeout:

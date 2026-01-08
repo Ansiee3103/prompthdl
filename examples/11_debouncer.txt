@@ -1,0 +1,9 @@
+Design a button debouncer circuit:
+- Module name: debouncer
+- Clock input (clk) - assume 100MHz
+- Reset input (rst)
+- Noisy button input (button_in)
+- Clean button output (button_out)
+- Debounce time: approximately 10ms
+- Uses a counter to ensure signal is stable
+- Output changes only after input is stable for debounce period

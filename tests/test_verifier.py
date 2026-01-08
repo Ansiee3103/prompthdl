@@ -226,9 +226,7 @@ class TestVerifier:
 
     def test_generate_compilation_suggestions_syntax(self):
         verifier = Verifier()
-        suggestions = verifier._generate_compilation_suggestions(
-            ["syntax error"], ErrorType.SYNTAX
-        )
+        suggestions = verifier._generate_compilation_suggestions(["syntax error"], ErrorType.SYNTAX)
         assert len(suggestions) > 0
         assert any("semicolon" in s.lower() for s in suggestions)
 

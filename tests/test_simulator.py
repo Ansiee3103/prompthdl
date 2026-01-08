@@ -1,10 +1,10 @@
-import pytest
 from pathlib import Path
-import shutil
 
+import pytest
+
+from prompthdl.utils.errors import SimulationError
 from prompthdl.verilog.compiler import VerilogCompiler
 from prompthdl.verilog.simulator import VerilogSimulator
-from prompthdl.utils.errors import SimulationError
 
 
 @pytest.fixture
@@ -33,9 +33,7 @@ class TestVerilogSimulator:
     def test_simulator_available(self, simulator):
         assert simulator._check_simulator_available() or True
 
-    def test_simulate_simple_and(
-        self, simulator, compiler, reference_designs_dir, temp_output_dir
-    ):
+    def test_simulate_simple_and(self, simulator, compiler, reference_designs_dir, temp_output_dir):
         design_file = reference_designs_dir / "simple_and.v"
         testbench_file = reference_designs_dir / "simple_and_tb.v"
 
@@ -56,9 +54,7 @@ class TestVerilogSimulator:
             assert sim_result.exit_code == 0
             assert not sim_result.timeout
 
-    def test_simulate_counter(
-        self, simulator, compiler, reference_designs_dir, temp_output_dir
-    ):
+    def test_simulate_counter(self, simulator, compiler, reference_designs_dir, temp_output_dir):
         design_file = reference_designs_dir / "counter.v"
         testbench_file = reference_designs_dir / "counter_tb.v"
 
@@ -79,9 +75,7 @@ class TestVerilogSimulator:
             assert sim_result.exit_code == 0
             assert not sim_result.timeout
 
-    def test_vcd_file_generation(
-        self, simulator, compiler, reference_designs_dir, temp_output_dir
-    ):
+    def test_vcd_file_generation(self, simulator, compiler, reference_designs_dir, temp_output_dir):
         design_file = reference_designs_dir / "simple_and.v"
         testbench_file = reference_designs_dir / "simple_and_tb.v"
 

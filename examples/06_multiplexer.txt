@@ -1,0 +1,7 @@
+Implement a 4-to-1 multiplexer:
+- Module name: mux_4to1
+- Four 8-bit data inputs: in0[7:0], in1[7:0], in2[7:0], in3[7:0]
+- 2-bit select signal: sel[1:0]
+- 8-bit output: out[7:0]
+- Output equals the selected input based on sel value
+- sel=00 selects in0, sel=01 selects in1, etc.

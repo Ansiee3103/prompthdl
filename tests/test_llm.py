@@ -1,6 +1,6 @@
 import tempfile
 from pathlib import Path
-from unittest.mock import MagicMock, Mock, patch
+from unittest.mock import patch
 
 import pytest
 
@@ -319,9 +319,7 @@ class TestCodeWriter:
                 generation_time=1.0,
             )
 
-            saved_artifact = CodeWriter.save_code_files(
-                artifact, spec, output_dir
-            )
+            saved_artifact = CodeWriter.save_code_files(artifact, spec, output_dir)
 
             assert saved_artifact.design_file is not None
             assert saved_artifact.testbench_file is not None
@@ -354,9 +352,7 @@ class TestCodeWriter:
                 generation_time=1.0,
             )
 
-            saved_artifact = CodeWriter.save_code_files(
-                artifact, spec, output_dir
-            )
+            saved_artifact = CodeWriter.save_code_files(artifact, spec, output_dir)
 
             assert output_dir.exists()
             assert saved_artifact.design_file.exists()

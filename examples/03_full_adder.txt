@@ -1,0 +1,6 @@
+Implement a 1-bit full adder:
+- Module name: full_adder
+- Three inputs: a, b, cin (carry in)
+- Two outputs: sum, cout (carry out)
+- Implements sum = a XOR b XOR cin
+- Implements cout = (a AND b) OR (cin AND (a XOR b))

@@ -27,7 +27,7 @@ class OfflineLLM(LLMInterface):
         else:
             self.model = model or "deepseek-coder:6.7b"
             self.host = host
-        
+
         logger.info(f"Initialized OfflineLLM with model: {self.model}")
 
     def _extract_code_blocks(self, response_text: str) -> tuple[str, str]:
@@ -53,7 +53,7 @@ class OfflineLLM(LLMInterface):
             f"Extracted design code ({len(design_code)} chars) "
             f"and testbench code ({len(testbench_code)} chars)"
         )
-        
+
         if len(code_blocks) > 2:
             logger.info(f"Found {len(code_blocks)} code blocks, using first 2")
 
@@ -116,11 +116,9 @@ class OfflineLLM(LLMInterface):
         timeout: Optional[int] = None,
     ) -> CodeArtifact:
         from ..parser.validator import RequirementValidator
-        
-        logger.info(
-            f"Generating code for module: {requirement_spec.module_name}"
-        )
-        
+
+        logger.info(f"Generating code for module: {requirement_spec.module_name}")
+
         RequirementValidator.validate_or_raise(requirement_spec)
 
         user_prompt = build_generation_prompt(requirement_spec)
@@ -141,9 +139,7 @@ class OfflineLLM(LLMInterface):
                 generation_time=generation_time,
             )
 
-            logger.info(
-                f"Code generation completed in {generation_time:.2f}s"
-            )
+            logger.info(f"Code generation completed in {generation_time:.2f}s")
             return artifact
 
         except LLMError:
@@ -159,9 +155,7 @@ class OfflineLLM(LLMInterface):
         error_feedback: str,
         timeout: Optional[int] = None,
     ) -> CodeArtifact:
-        logger.info(
-            f"Refining code for module: {requirement_spec.module_name}"
-        )
+        logger.info(f"Refining code for module: {requirement_spec.module_name}")
 
         user_prompt = build_refinement_prompt(
             requirement_spec,
@@ -186,9 +180,7 @@ class OfflineLLM(LLMInterface):
                 generation_time=generation_time,
             )
 
-            logger.info(
-                f"Code refinement completed in {generation_time:.2f}s"
-            )
+            logger.info(f"Code refinement completed in {generation_time:.2f}s")
             return artifact
 
         except LLMError:

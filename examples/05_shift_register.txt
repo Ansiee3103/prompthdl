@@ -1,0 +1,9 @@
+Design an 8-bit shift register with the following specifications:
+- Module name: shift_register_8bit
+- Clock input (clk)
+- Reset input (rst)
+- Serial data input (din)
+- Parallel output (dout[7:0])
+- Shifts data left on each clock cycle
+- Reset clears all bits to 0
+- din enters at LSB position

@@ -15,7 +15,8 @@ from prompthdl.cli.output import (
 from prompthdl.core.config import load_config, validate_dependencies
 
 
-@click.command()
+@click.group(invoke_without_command=True)
+@click.pass_context
 @click.argument("prompt", required=False)
 @click.option(
     "--input",
@@ -77,16 +78,17 @@ from prompthdl.core.config import load_config, validate_dependencies
     "--offline-model",
     type=str,
     default=None,
-    help="Offline Ollama model name",
+    help="Offline Ollama model name (default: deepseek-coder)",
 )
 @click.option(
     "--online-model",
     type=str,
     default=None,
-    help="Online OpenAI model name",
+    help="Online OpenAI model name (default: gpt-4)",
 )
 @click.version_option(version="0.1.0", prog_name="prompthdl")
 def main(
+    ctx: click.Context,
     prompt: Optional[str],
     input_file: Optional[Path],
     output_dir: Optional[str],
@@ -110,7 +112,14 @@ def main(
         prompthdl "Create a 4-bit counter with synchronous reset"
         prompthdl --input requirements.txt --output ./designs
         prompthdl --verbose "Create an 8-bit ALU" --allow-online
+        prompthdl check-deps
+
+    \b
+    For more information, visit: https://github.com/yourusername/prompthdl
     """
+    if ctx.invoked_subcommand is not None:
+        return
+
     print_banner()
 
     if not prompt and not input_file:
@@ -147,16 +156,14 @@ def main(
             console.print(f"  • {dep}")
         if "iverilog" in str(missing_deps) or "vvp" in str(missing_deps):
             print_error("Critical dependencies missing. Cannot proceed.")
-            console.print(
-                "\nInstall Icarus Verilog: [cyan]https://iverilog.icarus.com/[/cyan]"
-            )
+            console.print("\nInstall Icarus Verilog: [cyan]https://iverilog.icarus.com/[/cyan]")
             sys.exit(1)
 
     if config.allow_online and not config.openai_api_key:
         print_warning("Online mode enabled but no OpenAI API key provided")
         print_info("Will only use offline model")
 
-    print_info(f"Configuration loaded")
+    print_info("Configuration loaded")
     print_info(f"Offline model: {config.offline_model}")
     print_info(f"Output directory: {config.output_dir}")
     print_info(f"Max iterations: {config.max_iterations}")
@@ -194,6 +201,99 @@ def main(
             import traceback
 
             console.print(traceback.format_exc())
+        sys.exit(1)
+
+
+@main.command("check-deps")
+def check_deps() -> None:
+    """
+    Check if all required dependencies are installed.
+
+    Verifies that Icarus Verilog (iverilog, vvp) and optional
+    tools (GTKWave, Ollama) are available on your system.
+    """
+    import shutil
+
+    console.print("\n[bold cyan]Checking PromptHDL Dependencies[/bold cyan]\n")
+
+    all_good = True
+
+    console.print("[bold]Required Dependencies:[/bold]")
+
+    if shutil.which("iverilog"):
+        print_success("iverilog (Icarus Verilog compiler)")
+        try:
+            import subprocess
+
+            result = subprocess.run(["iverilog", "-V"], capture_output=True, text=True)
+            version_line = result.stdout.split("\n")[0] if result.stdout else "Unknown version"
+            console.print(f"  [dim]{version_line}[/dim]")
+        except Exception:
+            pass
+    else:
+        print_error("iverilog (Icarus Verilog compiler) - NOT FOUND")
+        console.print("  [yellow]Install from: https://iverilog.icarus.com/[/yellow]")
+        all_good = False
+
+    if shutil.which("vvp"):
+        print_success("vvp (Icarus Verilog runtime)")
+    else:
+        print_error("vvp (Icarus Verilog runtime) - NOT FOUND")
+        console.print("  [yellow]Install from: https://iverilog.icarus.com/[/yellow]")
+        all_good = False
+
+    console.print("\n[bold]Optional Dependencies:[/bold]")
+
+    if shutil.which("gtkwave"):
+        print_success("gtkwave (waveform viewer)")
+    else:
+        print_warning("gtkwave (waveform viewer) - NOT FOUND")
+        console.print("  [dim]Optional: Install for waveform visualization[/dim]")
+
+    try:
+        import ollama
+
+        print_success("ollama-python library")
+
+        try:
+            client = ollama.Client()
+            models = client.list()
+            console.print(f"  [dim]Found {len(models.get('models', []))} Ollama model(s)[/dim]")
+
+            has_deepseek = any(
+                "deepseek" in m.get("name", "").lower() for m in models.get("models", [])
+            )
+            if has_deepseek:
+                print_success("  deepseek-coder model available")
+            else:
+                print_warning("  deepseek-coder model not found")
+                console.print("    [dim]Run: ollama pull deepseek-coder[/dim]")
+        except Exception:
+            print_warning("  Ollama server not running")
+            console.print("    [dim]Start with: ollama serve[/dim]")
+    except ImportError:
+        print_warning("ollama-python library - NOT FOUND")
+        console.print("  [dim]Install with: pip install ollama[/dim]")
+
+    try:
+        import importlib.util
+
+        if importlib.util.find_spec("openai") is not None:
+            print_success("openai library (for online refinement)")
+        else:
+            print_warning("openai library - NOT FOUND")
+            console.print("  [dim]Install with: pip install openai[/dim]")
+    except ImportError:
+        print_warning("openai library - NOT FOUND")
+        console.print("  [dim]Install with: pip install openai[/dim]")
+
+    console.print()
+    if all_good:
+        print_success("All required dependencies are installed!")
+        console.print("\n[green]You're ready to use PromptHDL![/green]")
+    else:
+        print_error("Some required dependencies are missing")
+        console.print("\n[yellow]Please install missing dependencies to use PromptHDL[/yellow]")
         sys.exit(1)
 
 

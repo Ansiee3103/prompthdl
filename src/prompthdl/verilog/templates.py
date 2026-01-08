@@ -11,7 +11,7 @@ class TestbenchTemplate:
         if vcd_filename is None:
             vcd_filename = f"{module_name}_tb.vcd"
 
-        template = f'''`timescale {timescale}
+        template = f"""`timescale {timescale}
 
 module {module_name}_tb;
 
@@ -62,18 +62,18 @@ module {module_name}_tb;
     // end
 
 endmodule
-'''
+"""
         return template
 
     @staticmethod
     def generate_clock_block(clock_name: str = "clk", period_ns: int = 10) -> str:
         half_period = period_ns // 2
-        return f'''    // Clock generation
+        return f"""    // Clock generation
     initial begin
         {clock_name} = 0;
         forever #{half_period} {clock_name} = ~{clock_name};
     end
-'''
+"""
 
     @staticmethod
     def generate_reset_block(
@@ -82,19 +82,19 @@ endmodule
         duration_ns: int = 20,
     ) -> str:
         if active_high:
-            return f'''    // Reset generation
+            return f"""    // Reset generation
     initial begin
         {reset_name} = 1;
         #{duration_ns} {reset_name} = 0;
     end
-'''
+"""
         else:
-            return f'''    // Reset generation
+            return f"""    // Reset generation
     initial begin
         {reset_name} = 0;
         #{duration_ns} {reset_name} = 1;
     end
-'''
+"""
 
     @staticmethod
     def generate_assertion(
@@ -106,25 +106,25 @@ endmodule
         if message is None:
             message = f"{signal_name} should be {expected_value}"
 
-        return f'''        #{time_delay};
+        return f"""        #{time_delay};
         if ({signal_name} !== {expected_value}) begin
             $display("ASSERTION FAILED: {message}");
             $display("  Expected: %b, Got: %b", {expected_value}, {signal_name});
         end else begin
             $display("ASSERTION PASSED: {message}");
         end
-'''
+"""
 
     @staticmethod
     def generate_monitor_block(signals: list[str]) -> str:
         signal_format = " ".join([f"{sig}=%b" for sig in signals])
         signal_list = ", ".join(signals)
 
-        return f'''    // Monitor signals
+        return f"""    // Monitor signals
     initial begin
         $monitor("Time=%0t {signal_format}", $time, {signal_list});
     end
-'''
+"""
 
     @staticmethod
     def generate_vcd_dump(
@@ -132,22 +132,22 @@ endmodule
         tb_module_name: str,
         dump_level: int = 0,
     ) -> str:
-        return f'''    // VCD dump configuration
+        return f"""    // VCD dump configuration
     initial begin
         $dumpfile("{vcd_filename}");
         $dumpvars({dump_level}, {tb_module_name});
     end
-'''
+"""
 
     @staticmethod
     def generate_finish_block(simulation_time_ns: int = 1000) -> str:
-        return f'''    // Finish simulation
+        return f"""    // Finish simulation
     initial begin
         #{simulation_time_ns};
         $display("Simulation finished at time %0t", $time);
         $finish;
     end
-'''
+"""
 
     @staticmethod
     def generate_full_testbench(
@@ -183,7 +183,7 @@ endmodule
         signals_str = "\n".join(signal_declarations)
         connections_str = ",\n".join(port_connections)
 
-        testbench = f'''`timescale 1ns/1ps
+        testbench = f"""`timescale 1ns/1ps
 
 module {tb_name};
 
@@ -196,7 +196,7 @@ module {tb_name};
     $dumpfile("{vcd_filename}");
         $dumpvars(0, {tb_name});
     end
-'''
+"""
 
         if has_clock:
             testbench += "\n" + TestbenchTemplate.generate_clock_block()
@@ -204,16 +204,16 @@ module {tb_name};
         if has_reset:
             testbench += "\n" + TestbenchTemplate.generate_reset_block()
 
-        testbench += f'''
+        testbench += """
     initial begin
         // Initialize inputs
-'''
+"""
 
         for port_name, port_info in ports.items():
             if port_info.get("direction") == "input":
                 testbench += f"        {port_name} = 0;\n"
 
-        testbench += f'''
+        testbench += f"""
         // Test stimulus here
         #100;
 
@@ -222,6 +222,6 @@ module {tb_name};
     end
 
 endmodule
-'''
+"""
 
         return testbench

@@ -1,4 +1,3 @@
-import pytest
 from prompthdl.verilog.templates import TestbenchTemplate
 
 
@@ -17,12 +16,10 @@ class TestTestbenchTemplate:
             "test_module", vcd_filename="custom.vcd"
         )
 
-        assert "$dumpfile(\"custom.vcd\")" in tb_code
+        assert '$dumpfile("custom.vcd")' in tb_code
 
     def test_generate_testbench_skeleton_custom_timescale(self):
-        tb_code = TestbenchTemplate.generate_testbench_skeleton(
-            "test_module", timescale="1us/1ns"
-        )
+        tb_code = TestbenchTemplate.generate_testbench_skeleton("test_module", timescale="1us/1ns")
 
         assert "`timescale 1us/1ns" in tb_code
 
@@ -71,9 +68,7 @@ class TestTestbenchTemplate:
         assert "Output should be 0xFF" in assertion_code
 
     def test_generate_assertion_with_delay(self):
-        assertion_code = TestbenchTemplate.generate_assertion(
-            "data_out", "8'hFF", time_delay=100
-        )
+        assertion_code = TestbenchTemplate.generate_assertion("data_out", "8'hFF", time_delay=100)
 
         assert "#100" in assertion_code
 
@@ -88,7 +83,7 @@ class TestTestbenchTemplate:
     def test_generate_vcd_dump(self):
         vcd_code = TestbenchTemplate.generate_vcd_dump("test.vcd", "test_tb")
 
-        assert "$dumpfile(\"test.vcd\")" in vcd_code
+        assert '$dumpfile("test.vcd")' in vcd_code
         assert "$dumpvars(0, test_tb)" in vcd_code
 
     def test_generate_vcd_dump_custom_level(self):
@@ -126,9 +121,7 @@ class TestTestbenchTemplate:
             "data": {"direction": "output", "width": 8},
         }
 
-        tb_code = TestbenchTemplate.generate_full_testbench(
-            "test_module", ports, has_clock=True
-        )
+        tb_code = TestbenchTemplate.generate_full_testbench("test_module", ports, has_clock=True)
 
         assert "clk = 0" in tb_code
         assert "forever" in tb_code
@@ -139,9 +132,7 @@ class TestTestbenchTemplate:
             "data": {"direction": "output", "width": 8},
         }
 
-        tb_code = TestbenchTemplate.generate_full_testbench(
-            "test_module", ports, has_reset=True
-        )
+        tb_code = TestbenchTemplate.generate_full_testbench("test_module", ports, has_reset=True)
 
         assert "rst = 1" in tb_code or "rst = 0" in tb_code
 

@@ -1,5 +1,4 @@
 import re
-from typing import Optional
 
 from ..core.models import (
     DesignComplexity,
@@ -67,9 +66,7 @@ class NLPParser:
         ports = NLPParser._extract_ports(prompt)
         functionality = NLPParser._extract_functionality(prompt)
         complexity = NLPParser._classify_complexity(prompt)
-        additional_requirements = NLPParser._extract_additional_requirements(
-            prompt
-        )
+        additional_requirements = NLPParser._extract_additional_requirements(prompt)
 
         spec = RequirementSpec(
             prompt=prompt,
@@ -89,7 +86,7 @@ class NLPParser:
     @staticmethod
     def _extract_module_name(prompt: str) -> str:
         from .validator import RequirementValidator
-        
+
         prompt_lower = prompt.lower()
 
         patterns = [
@@ -153,27 +150,19 @@ class NLPParser:
                         width=width,
                     )
                     ports.append(port)
-                    logger.debug(
-                        f"Extracted port: {direction.value} {name}[{width}]"
-                    )
+                    logger.debug(f"Extracted port: {direction.value} {name}[{width}]")
                 except (ValueError, IndexError) as e:
                     logger.warning(f"Failed to parse port from match: {e}")
                     continue
 
         if not ports:
-            logger.info(
-                "No explicit ports found, inferring common ports from context"
-            )
+            logger.info("No explicit ports found, inferring common ports from context")
             prompt_lower = prompt.lower()
 
             if "clock" in prompt_lower or "clk" in prompt_lower:
-                ports.append(
-                    Port(name="clk", direction=PortDirection.INPUT, width=1)
-                )
+                ports.append(Port(name="clk", direction=PortDirection.INPUT, width=1))
             if "reset" in prompt_lower or "rst" in prompt_lower:
-                ports.append(
-                    Port(name="rst", direction=PortDirection.INPUT, width=1)
-                )
+                ports.append(Port(name="rst", direction=PortDirection.INPUT, width=1))
 
         return ports
 

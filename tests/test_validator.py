@@ -1,7 +1,8 @@
-import pytest
 from pathlib import Path
 
-from prompthdl.verilog.validator import VerilogValidator, ValidationResult
+import pytest
+
+from prompthdl.verilog.validator import VerilogValidator
 
 
 class TestVerilogValidator:

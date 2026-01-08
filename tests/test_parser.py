@@ -85,8 +85,7 @@ class TestNLPParser:
 
     def test_functionality_extraction(self):
         prompt = (
-            "Create a counter that counts from 0 to 15. "
-            "It should reset to 0 on reset signal."
+            "Create a counter that counts from 0 to 15. " "It should reset to 0 on reset signal."
         )
         spec = NLPParser.parse(prompt)
 
@@ -186,9 +185,7 @@ class TestRequirementValidator:
 
         from prompthdl.core.models import Port
 
-        spec.ports = [
-            Port(name="data", direction=PortDirection.INPUT, width=0)
-        ]
+        spec.ports = [Port(name="data", direction=PortDirection.INPUT, width=0)]
 
         valid, errors = RequirementValidator.validate(spec)
         assert not valid

@@ -16,9 +16,7 @@ class GTKWave:
     @staticmethod
     def open_vcd(vcd_file: Path, save_file: Path | None = None) -> None:
         if not GTKWave.is_available():
-            logger.warning(
-                "GTKWave not found in PATH. Install GTKWave to view waveforms visually."
-            )
+            logger.warning("GTKWave not found in PATH. Install GTKWave to view waveforms visually.")
             raise SimulationError(
                 "GTKWave is not installed or not in PATH. "
                 "Please install GTKWave to view waveforms."
@@ -48,7 +46,7 @@ class GTKWave:
         try:
             with open(output_file, "w") as f:
                 f.write("[*]\n")
-                f.write(f"[dumpfile] \"{vcd_file}\"\n")
+                f.write(f'[dumpfile] "{vcd_file}"\n')
                 f.write("[timestart] 0\n")
                 f.write("[size] 1600 900\n")
                 f.write("[pos] 100 100\n")
