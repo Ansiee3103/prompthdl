@@ -317,10 +317,10 @@ Save to `{@artifacts_path}/plan.md`.
 
 ---
 
-### [ ] Phase 5: Refinement Loop & Online LLM
+### [x] Phase 5: Refinement Loop & Online LLM
 <!-- chat-id: 99cc74ec-2832-4faf-a749-1785b2b4b8e5 -->
 
-#### [ ] Task 5.1: OpenAI Client Integration
+#### [x] Task 5.1: OpenAI Client Integration
 **Files**: `src/prompthdl/llm/online.py`
 - Implement `OnlineLLM` class extending `LLMInterface`
 - Integrate OpenAI Python SDK
@@ -332,7 +332,7 @@ Save to `{@artifacts_path}/plan.md`.
 
 **Verification**: Mock test with OpenAI API (or use actual API with test key)
 
-#### [ ] Task 5.2: Retry Strategy Implementation
+#### [x] Task 5.2: Retry Strategy Implementation
 **Files**: `src/prompthdl/llm/strategy.py`
 - Implement escalation logic (offline attempts → online)
 - Track iteration count
@@ -342,7 +342,7 @@ Save to `{@artifacts_path}/plan.md`.
 
 **Verification**: Test escalation logic with mock failures
 
-#### [ ] Task 5.3: Orchestrator Engine
+#### [x] Task 5.3: Orchestrator Engine
 **Files**: `src/prompthdl/core/orchestrator.py`
 - Implement main pipeline coordinator
 - Integrate all components: Parser → LLM → Compile → Simulate → Verify
@@ -353,7 +353,7 @@ Save to `{@artifacts_path}/plan.md`.
 
 **Verification**: End-to-end mock test with orchestrator
 
-#### [ ] Task 5.4: Error-Driven Refinement
+#### [x] Task 5.4: Error-Driven Refinement
 **Files**: Update `src/prompthdl/llm/prompts.py`, `src/prompthdl/core/orchestrator.py`
 - Build refinement prompts from error feedback
 - Include error context in retry attempts
@@ -362,7 +362,7 @@ Save to `{@artifacts_path}/plan.md`.
 
 **Verification**: Test refinement with known errors
 
-#### [ ] Task 5.5: Integration Tests
+#### [x] Task 5.5: Integration Tests
 **Files**: `tests/test_integration.py`, `tests/fixtures/sample_prompts.txt`
 - End-to-end test: simple counter design
 - Test with intentional errors (refinement loop)

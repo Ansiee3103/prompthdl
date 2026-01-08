@@ -14,6 +14,7 @@ from .models import (
     SimulationResult,
     VerificationResult,
 )
+from .orchestrator import Orchestrator
 
 __all__ = [
     "PromptHDLConfig",
@@ -32,4 +33,5 @@ __all__ = [
     "SignalAnalysis",
     "SimulationResult",
     "VerificationResult",
+    "Orchestrator",
 ]

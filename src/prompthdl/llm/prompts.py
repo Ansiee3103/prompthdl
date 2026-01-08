@@ -86,12 +86,19 @@ def build_refinement_prompt(
         "```verilog",
         previous_code_testbench,
         "```\n",
-        "Error Feedback:",
+        "Error Feedback and Analysis:",
         error_feedback,
+        "\n",
+        "IMPORTANT: Focus on fixing the errors in priority order:",
+        "1. CRITICAL: Syntax errors that prevent compilation",
+        "2. HIGH: Logic errors that cause incorrect behavior",
+        "3. MEDIUM: Timing issues or incomplete functionality",
+        "4. LOW: Warnings or style issues",
         "\n",
         "Please generate corrected Verilog code that addresses these errors.",
         "Provide both the corrected design module and testbench in separate code blocks.",
-        "Ensure the code compiles and simulates correctly.\n",
+        "Ensure the code compiles and simulates correctly.",
+        "Double-check that your fix addresses the specific errors mentioned above.\n",
     ]
 
     return "\n".join(prompt_parts)
