@@ -1,4 +1,4 @@
-# PromptHDL
+# PromptHDL.
 
 Natural language to Verilog HDL generator with automated simulation and verification.
 
