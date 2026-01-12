@@ -17,7 +17,7 @@ class PromptHDLConfig(BaseSettings):
     )
 
     offline_model: str = Field(
-        default="deepseek-coder",
+        default="codellama:7b",
         description="Ollama model name for offline code generation",
     )
     online_model: str = Field(
@@ -34,7 +34,7 @@ class PromptHDLConfig(BaseSettings):
         alias="OPENAI_API_KEY",
     )
     max_iterations: int = Field(
-        default=5,
+        default=3,
         ge=1,
         le=10,
         description="Maximum refinement iterations",

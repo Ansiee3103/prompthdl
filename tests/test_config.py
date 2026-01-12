@@ -9,7 +9,7 @@ from prompthdl.core.config import PromptHDLConfig, load_config
 def test_default_config():
     """Test default configuration values"""
     config = PromptHDLConfig()
-    assert config.offline_model == "deepseek-coder"
+    assert config.offline_model == "codellama:7b"
     assert config.online_model == "gpt-4"
     assert config.max_iterations == 5
     assert config.simulation_timeout == 60

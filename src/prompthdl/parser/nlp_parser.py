@@ -88,6 +88,9 @@ class NLPParser:
         from .validator import RequirementValidator
 
         prompt_lower = prompt.lower()
+        
+        # Avoid common action verbs that might be picked up as module names
+        excluded_names = {"create", "design", "implement", "build", "make", "verilog", "code"}
 
         patterns = [
             r"module\s+(?:named?\s+)?['\"]?(\w+)['\"]?",
@@ -99,20 +102,20 @@ class NLPParser:
             match = re.search(pattern, prompt_lower)
             if match:
                 name = match.group(1)
-                if RequirementValidator._validate_module_name(name):
+                if name not in excluded_names and RequirementValidator._validate_module_name(name):
                     logger.debug(f"Extracted module name from pattern: {name}")
                     return name
                 else:
-                    logger.warning(f"Extracted invalid module name: {name}, continuing search")
+                    logger.warning(f"Extracted invalid or generic module name: {name}, continuing search")
 
         first_word_match = re.match(r"^(\w+)", prompt)
         if first_word_match:
             potential_name = first_word_match.group(1).lower()
-            if RequirementValidator._validate_module_name(potential_name):
+            if potential_name not in excluded_names and RequirementValidator._validate_module_name(potential_name):
                 logger.debug(f"Using first word as module name: {potential_name}")
                 return potential_name
             else:
-                logger.warning(f"First word is not a valid module name: {potential_name}")
+                logger.warning(f"First word is generic or invalid: {potential_name}")
 
         logger.warning("Could not extract valid module name, using default")
         return "design_module"

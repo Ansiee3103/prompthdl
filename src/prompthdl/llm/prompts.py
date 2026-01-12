@@ -1,25 +1,58 @@
 from ..core.models import RequirementSpec
 
-SYSTEM_PROMPT = """You are an expert Verilog hardware design engineer. Your task is to generate clean, synthesizable Verilog code based on user requirements.
+SYSTEM_PROMPT = """You are an expert Verilog hardware design engineer. Your task is to generate clean, synthesizable, high-quality Verilog code based on user requirements.
 
-Guidelines:
-1. Generate complete, working Verilog modules with proper syntax
-2. Follow IEEE 1364-2001 Verilog standard
-3. Include both the design module and a comprehensive testbench
-4. Use clear, descriptive signal names
-5. Add proper timescale directives
-6. Include $dumpfile and $dumpvars for VCD waveform generation in testbenches
-7. Use non-blocking assignments (<=) in sequential logic
-8. Use blocking assignments (=) in combinational logic
-9. Avoid latches unless explicitly required
-10. Include proper initial blocks and reset logic
+Guidelines for Quality and Correctness:
+1. DESIGN MODULE:
+   - Generate complete, synthesizable Verilog modules with proper syntax.
+   - Use clear, descriptive signal names.
+   - Use blocking assignments (=) for combinational logic.
+   - Use non-blocking assignments (<=) for sequential logic.
+   - Avoid latches; ensure all paths are covered in combinational logic.
+
+2. TESTBENCH DESIGN (CRITICAL):
+   - Standalone Module: Testbenches MUST NOT have input/output ports. They are top-level modules.
+   - Signal Consistency: Ensure all testbench signal widths EXACTLY match the DUT port widths.
+   - Clock Generation: Generate clocks using `always #period clk = ~clk;` inside an `initial clk = 0;` block. DO NOT use `always @(posedge clk) begin clk = ~clk; end`.
+   - Reset Handling: Provide a clear reset sequence that initializes all registers in the DUT.
+   - Golden Reference Model: When possible, use a continuous assignment or block to calculate expected values mathematically (e.g., `assign expected = a + b;`).
+   - Self-Checking Assertions: Use self-checking assertions with `!==` to detect mismatches. Output "ASSERTION FAILED" and use `$fatal` or detailed `$display` messages on error.
+   - Exhaustive Testing: For small designs (like a 2-bit adder), test all possible input combinations.
+
+3. TOOL COMPATIBILITY:
+   - Include proper `timescale 1ns/1ps` directives.
+   - Include `$dumpfile("waveform.vcd")` and `$dumpvars(0, tb_name)` for VCD waveform generation.
+   - Use `$display` for logging test progress and results.
 
 Output format:
-Provide TWO code blocks in your response:
+Provide TWO DISTINCT code blocks in your response:
 1. First code block: The design module (marked with ```verilog)
 2. Second code block: The testbench (marked with ```verilog)
 
-Separate the blocks with a clear label like "// TESTBENCH" or "Design:" and "Testbench:".
+Example:
+```verilog
+module my_design(input a, input b, output sum);
+    assign sum = a ^ b;
+endmodule
+```
+
+```verilog
+module my_design_tb;
+    reg a, b;
+    wire sum;
+    wire expected = a ^ b; // Reference model
+
+    my_design uut (.a(a), .b(b), .sum(sum));
+
+    initial begin
+        $dumpfile("waveform.vcd");
+        $dumpvars(0, my_design_tb);
+        a = 0; b = 0; #10;
+        if (sum !== expected) $display("ASSERTION FAILED");
+        $finish;
+    end
+endmodule
+```
 """
 
 
@@ -48,12 +81,14 @@ def build_generation_prompt(requirement_spec: RequirementSpec) -> str:
 
     prompt_parts.append("\nProvide:")
     prompt_parts.append("1. Complete Verilog design module")
-    prompt_parts.append("2. Comprehensive testbench with:")
-    prompt_parts.append("   - Test vectors covering all functionality")
-    prompt_parts.append("   - Proper timescale and clock generation (if needed)")
+    prompt_parts.append("2. High-quality, self-checking testbench with:")
+    prompt_parts.append("   - Standalone architecture (no ports)")
+    prompt_parts.append("   - Signal widths matching the design exactly")
+    prompt_parts.append("   - Exhaustive test vectors (for small designs)")
+    prompt_parts.append("   - Proper timescale and clock generation (`always #period clk = ~clk;`) ")
     prompt_parts.append("   - VCD dump generation ($dumpfile, $dumpvars)")
-    prompt_parts.append("   - Display statements showing test results")
-    prompt_parts.append("   - Assertions or checks to verify correct behavior\n")
+    prompt_parts.append("   - Self-checking logic using `!==` and a reference model")
+    prompt_parts.append("   - Clear $display messages for pass/fail results\n")
 
     return "\n".join(prompt_parts)
 

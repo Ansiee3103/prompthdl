@@ -9,32 +9,29 @@ class TestbenchTemplate:
         timescale: str = "1ns/1ps",
     ) -> str:
         if vcd_filename is None:
-            vcd_filename = f"{module_name}_tb.vcd"
+            vcd_filename = "waveform.vcd"
 
         template = f"""`timescale {timescale}
 
 module {module_name}_tb;
 
-    // TODO: Declare testbench signals here
-    // Example:
-    // reg clk;
-    // reg rst;
-    // wire [7:0] data_out;
-
-    // Instantiate the Unit Under Test (UUT)
+    // Signal declarations
+    reg clk;
+    reg rst;
+    // TODO: Add other signals matching DUT ports exactly
+    
+    // Units Under Test (UUT)
     {module_name} uut (
-        // TODO: Connect ports here
-        // Example:
-        // .clk(clk),
-        // .rst(rst),
-        // .data_out(data_out)
+        .clk(clk),
+        .rst(rst)
+        // TODO: Connect other ports
     );
 
-    // Clock generation (if needed)
-    // initial begin
-    //     clk = 0;
-    //     forever #5 clk = ~clk; // 100MHz clock
-    // end
+    // Clock generation (Standalone)
+    initial begin
+        clk = 0;
+        forever #5 clk = ~clk; // 100MHz clock
+    end
 
     // VCD dump for waveform viewing
     initial begin
@@ -42,24 +39,18 @@ module {module_name}_tb;
         $dumpvars(0, {module_name}_tb);
     end
 
-    // Test stimulus
+    // Test stimulus and self-checking
     initial begin
-        // TODO: Add test vectors here
-        // Example:
-        // rst = 1;
-        // #10 rst = 0;
-        // #100;
+        // Reset sequence
+        rst = 1;
+        #20 rst = 0;
+        
+        // TODO: Add exhaustive test vectors and assertions
+        // if (dut_output !== expected) $display("ASSERTION FAILED");
 
-        // End simulation
         #1000;
         $finish;
     end
-
-    // Monitor outputs (optional)
-    // initial begin
-    //     $monitor("Time=%0t clk=%b rst=%b data_out=%h",
-    //              $time, clk, rst, data_out);
-    // end
 
 endmodule
 """
@@ -157,7 +148,7 @@ endmodule
         has_reset: bool = False,
         simulation_time: int = 1000,
     ) -> str:
-        vcd_filename = f"{module_name}_tb.vcd"
+        vcd_filename = "waveform.vcd"
         tb_name = f"{module_name}_tb"
 
         signal_declarations = []
@@ -187,13 +178,17 @@ endmodule
 
 module {tb_name};
 
+    // Signal declarations (widths matching DUT exactly)
 {signals_str}
-
+    
+    // Units Under Test (UUT)
     {module_name} uut (
 {connections_str}
     );
 
-    $dumpfile("{vcd_filename}");
+    // VCD dump for waveform viewing
+    initial begin
+        $dumpfile("{vcd_filename}");
         $dumpvars(0, {tb_name});
     end
 """
@@ -201,23 +196,29 @@ module {tb_name};
         if has_clock:
             testbench += "\n" + TestbenchTemplate.generate_clock_block()
 
-        if has_reset:
-            testbench += "\n" + TestbenchTemplate.generate_reset_block()
-
         testbench += """
     initial begin
-        // Initialize inputs
+        // Initialize inputs and reset
 """
+        if has_reset:
+            testbench += "        rst = 1;\n"
 
         for port_name, port_info in ports.items():
-            if port_info.get("direction") == "input":
+            if port_info.get("direction") == "input" and port_name != "rst":
                 testbench += f"        {port_name} = 0;\n"
 
+        if has_reset:
+            testbench += "        #20 rst = 0;\n"
+
         testbench += f"""
-        // Test stimulus here
+        // Test stimulus
         #100;
+        
+        // TODO: Add self-checking assertions here
+        // if (out !== expected) $display("ASSERTION FAILED");
 
         #{simulation_time};
+        $display("Simulation finished successfully at time %0t", $time);
         $finish;
     end
 

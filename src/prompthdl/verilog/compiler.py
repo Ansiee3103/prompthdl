@@ -67,7 +67,7 @@ class VerilogCompiler:
         if output_file is None:
             output_file = design_file.parent / f"{design_file.stem}.vvp"
 
-        cmd = [self.compiler_path, "-o", str(output_file)]
+        cmd = [self.compiler_path, "-I", str(design_file.parent), "-o", str(output_file)]
 
         if testbench_file:
             cmd.extend([str(testbench_file), str(design_file)])

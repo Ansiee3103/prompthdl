@@ -45,7 +45,8 @@ Download and install from:
 curl -fsSL https://ollama.ai/install.sh | sh
 
 # Pull DeepSeek Coder model
-ollama pull deepseek-coder
+ollama pull codellama:7b
+ollama pull llama3.2:3b
 ```
 
 ### 3. Install PromptHDL
@@ -75,7 +76,7 @@ Or create `prompthdl.config.json`:
 
 ```json
 {
-    "offline_model": "deepseek-coder",
+    "offline_model": "codellama:7b",
     "online_model": "gpt-4",
     "max_iterations": 5,
     "simulation_timeout": 60,
@@ -127,7 +128,7 @@ prompthdl --show-waveform "Create a simple counter"
 prompthdl --max-iterations 8 --timeout 120 "Create an 8-bit multiplier"
 
 # Use different models
-prompthdl --offline-model deepseek-coder --online-model gpt-4 "Create a FIFO buffer"
+prompthdl --offline-model codellama:7b --online-model gpt-4 "Create a FIFO buffer"
 ```
 
 ### Using Configuration File
@@ -238,7 +239,7 @@ prompthdl check-deps
 ### Model Not Found
 Pull the required model:
 ```bash
-ollama pull deepseek-coder
+ollama pull codellama:7b
 ```
 
 ### Online API Privacy Concerns
@@ -294,7 +295,7 @@ prompthdl --timeout 300 "your prompt here"  # 5 minutes
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| `offline_model` | `deepseek-coder` | Ollama model for offline generation |
+| `offline_model` | `codellama:7b` | Ollama model for offline generation |
 | `online_model` | `gpt-4` | OpenAI model for online refinement |
 | `ollama_host` | `http://localhost:11434` | Ollama server URL |
 | `openai_api_key` | `None` | OpenAI API key (from env or config) |
@@ -320,7 +321,7 @@ Contributions are welcome! Please:
 
 ## Acknowledgments
 
-- [DeepSeek Coder](https://github.com/deepseek-ai/deepseek-coder) - Offline code generation model
+- [DeepSeek Coder](https://github.com/deepseek-ai/codellama:7b) - Offline code generation model
 - [Ollama](https://ollama.ai/) - Local LLM runtime
 - [Icarus Verilog](http://iverilog.icarus.com/) - Open-source Verilog compiler
 - [GTKWave](http://gtkwave.sourceforge.net/) - Waveform viewer

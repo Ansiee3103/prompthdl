@@ -1,5 +1,5 @@
 {
-  "offline_model": "deepseek-coder",
+  "offline_model": "codellama:7b",
   "online_model": "gpt-4",
   "ollama_host": "http://localhost:11434",
   "max_iterations": 5,

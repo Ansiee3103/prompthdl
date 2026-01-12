@@ -1,4 +1,3 @@
-import sys
 from typing import Any
 
 from rich.console import Console
@@ -7,21 +6,7 @@ from rich.progress import Progress, SpinnerColumn, TextColumn
 from rich.table import Table
 from rich.text import Text
 
-# Detect if we can use Unicode characters
-USE_UNICODE = sys.platform != "win32" or (
-    hasattr(sys.stdout, "encoding") and sys.stdout.encoding.lower().startswith("utf")
-)
-
-# Define symbols with ASCII fallback
-SYMBOLS = {
-    "success": "✓" if USE_UNICODE else "+",
-    "error": "✗" if USE_UNICODE else "x",
-    "warning": "⚠" if USE_UNICODE else "!",
-    "info": "ℹ" if USE_UNICODE else "i",
-}
-
-# Configure console with Windows-safe settings
-console = Console(legacy_windows=False)
+console = Console()
 
 
 def print_header(text: str) -> None:
@@ -29,19 +14,19 @@ def print_header(text: str) -> None:
 
 
 def print_success(text: str) -> None:
-    console.print(f"[bold green]{SYMBOLS['success']}[/bold green] {text}")
+    console.print(f"[bold green]✓[/bold green] {text}")
 
 
 def print_error(text: str) -> None:
-    console.print(f"[bold red]{SYMBOLS['error']}[/bold red] {text}")
+    console.print(f"[bold red]✗[/bold red] {text}")
 
 
 def print_warning(text: str) -> None:
-    console.print(f"[bold yellow]{SYMBOLS['warning']}[/bold yellow] {text}")
+    console.print(f"[bold yellow]⚠[/bold yellow] {text}")
 
 
 def print_info(text: str) -> None:
-    console.print(f"[blue]{SYMBOLS['info']}[/blue] {text}")
+    console.print(f"[blue]ℹ[/blue] {text}")
 
 
 def print_step(step: int, total: int, text: str) -> None:
@@ -69,7 +54,7 @@ def print_verification_table(verification_result: Any) -> None:
         comp = verification_result.compilation
         table.add_row(
             "Compilation",
-            f"[green]{SYMBOLS['success']} Success[/green]" if comp.success else f"[red]{SYMBOLS['error']} Failed[/red]",
+            "[green]✓ Success[/green]" if comp.success else "[red]✗ Failed[/red]",
         )
         if comp.errors:
             table.add_row("Compilation Errors", str(len(comp.errors)))
@@ -80,7 +65,7 @@ def print_verification_table(verification_result: Any) -> None:
         sim = verification_result.simulation
         table.add_row(
             "Simulation",
-            f"[green]{SYMBOLS['success']} Success[/green]" if sim.success else f"[red]{SYMBOLS['error']} Failed[/red]",
+            "[green]✓ Success[/green]" if sim.success else "[red]✗ Failed[/red]",
         )
         table.add_row(
             "Simulation Time",
@@ -121,7 +106,7 @@ def print_signal_analysis(signal_analyses: list[Any]) -> None:
 
 
 def print_iteration_summary(iteration: int, success: bool, mode: str) -> None:
-    status_icon = SYMBOLS['success'] if success else SYMBOLS['error']
+    status_icon = "✓" if success else "✗"
     status_color = "green" if success else "red"
     console.print(
         f"[bold {status_color}]{status_icon}[/bold {status_color}] "
@@ -133,7 +118,7 @@ def print_iteration_summary(iteration: int, success: bool, mode: str) -> None:
 def print_final_summary(pipeline_result: Any) -> None:
     if pipeline_result.final_success:
         print_panel(
-            f"{SYMBOLS['success']} Successfully generated Verilog code!\n\n"
+            f"✓ Successfully generated Verilog code!\n\n"
             f"Total iterations: {len(pipeline_result.iterations)}\n"
             f"Total time: {pipeline_result.total_time:.2f}s",
             title="Success",
@@ -142,7 +127,7 @@ def print_final_summary(pipeline_result: Any) -> None:
     else:
         error_msg = pipeline_result.error_summary or "Unknown error"
         print_panel(
-            f"{SYMBOLS['error']} Failed to generate valid Verilog code\n\n"
+            f"✗ Failed to generate valid Verilog code\n\n"
             f"Total iterations: {len(pipeline_result.iterations)}\n"
             f"Error: {error_msg}",
             title="Failed",
@@ -151,10 +136,8 @@ def print_final_summary(pipeline_result: Any) -> None:
 
 
 def create_progress() -> Progress:
-    # Use simple spinner on Windows to avoid Unicode issues
-    spinner_name = "line" if sys.platform == "win32" else "dots"
     return Progress(
-        SpinnerColumn(spinner_name=spinner_name),
+        SpinnerColumn(),
         TextColumn("[progress.description]{task.description}"),
         console=console,
     )

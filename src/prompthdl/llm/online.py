@@ -80,31 +80,67 @@ class OnlineLLM(LLMInterface):
             logger.info("User consent obtained for online API usage")
 
     def _extract_code_blocks(self, response_text: str) -> tuple[str, str]:
-        code_blocks = re.findall(
+        # First, find markdown code blocks
+        markdown_blocks = re.findall(
             r"```(?:verilog)?\s*(.*?)```",
             response_text,
             re.DOTALL | re.IGNORECASE,
         )
 
-        if len(code_blocks) < 2:
+        all_modules = []
+        for block in markdown_blocks:
+            # Search for module...endmodule patterns within each block
+            modules_in_block = re.findall(
+                r"(module\s+[a-zA-Z_][a-zA-Z0-9_]*.*?\s+endmodule)",
+                block,
+                re.DOTALL | re.IGNORECASE,
+            )
+            if modules_in_block:
+                all_modules.extend([m.strip() for m in modules_in_block])
+            else:
+                # If no explicit module found, check if it's raw Verilog
+                clean_block = block.strip()
+                if clean_block:
+                    all_modules.append(clean_block)
+
+        # Fallback: if no markdown blocks found, try searching the whole text
+        if not all_modules:
+            all_modules = re.findall(
+                r"(module\s+[a-zA-Z_][a-zA-Z0-9_]*.*?\s+endmodule)",
+                response_text,
+                re.DOTALL | re.IGNORECASE,
+            )
+            all_modules = [m.strip() for m in all_modules]
+
+        if len(all_modules) < 2:
+            # If we still have only one, but it's a valid module, maybe we're missing the testbench
+            if len(all_modules) == 1:
+                logger.warning("Found only one Verilog module. Testbench might be missing or merged.")
+            
             raise LLMError(
                 f"Expected at least 2 Verilog code blocks (design and testbench), "
-                f"but found {len(code_blocks)}. Response may be malformed."
+                f"but found {len(all_modules)}. Response may be malformed."
             )
 
-        design_code = code_blocks[0].strip()
-        testbench_code = code_blocks[1].strip()
+        design_code = all_modules[0]
+        testbench_code = all_modules[1]
 
-        if not design_code or not testbench_code:
-            raise LLMError("Extracted code blocks are empty")
+        # Heuristic: Identify testbench vs design
+        is_0_tb = any(x in all_modules[0].lower() for x in ["$dumpvars", "_tb", "testbench"])
+        is_1_tb = any(x in all_modules[1].lower() for x in ["$dumpvars", "_tb", "testbench"])
+
+        if is_0_tb and not is_1_tb:
+            # Swap them
+            design_code, testbench_code = all_modules[1], all_modules[0]
+            logger.debug("Swapped blocks: identified block 0 as testbench")
 
         logger.debug(
             f"Extracted design code ({len(design_code)} chars) "
             f"and testbench code ({len(testbench_code)} chars)"
         )
 
-        if len(code_blocks) > 2:
-            logger.info(f"Found {len(code_blocks)} code blocks, using first 2")
+        if len(all_modules) > 2:
+            logger.info(f"Found {len(all_modules)} modules, using best candidates for design and testbench")
 
         return design_code, testbench_code
 

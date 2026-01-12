@@ -29,7 +29,7 @@ def temp_dir() -> Generator[Path, None, None]:
 def test_config(temp_dir: Path) -> PromptHDLConfig:
     """Create test configuration"""
     return PromptHDLConfig(
-        offline_model="deepseek-coder",
+        offline_model="codellama:7b",
         online_model="gpt-4",
         ollama_host="http://localhost:11434",
         max_iterations=3,

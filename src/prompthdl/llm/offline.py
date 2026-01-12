@@ -25,43 +25,75 @@ class OfflineLLM(LLMInterface):
             self.model = model or config.offline_model
             self.host = host or config.ollama_host
         else:
-            self.model = model or "deepseek-coder:6.7b"
+            self.model = model or "codellama:7b:6.7b"
             self.host = host
-
-        # Create Ollama client with host if specified
-        if self.host:
-            self.client = ollama.Client(host=self.host)
-        else:
-            self.client = ollama.Client()
 
         logger.info(f"Initialized OfflineLLM with model: {self.model}")
 
     def _extract_code_blocks(self, response_text: str) -> tuple[str, str]:
-        code_blocks = re.findall(
+        # First, find markdown code blocks
+        markdown_blocks = re.findall(
             r"```(?:verilog)?\s*(.*?)```",
             response_text,
             re.DOTALL | re.IGNORECASE,
         )
 
-        if len(code_blocks) < 2:
+        all_modules = []
+        for block in markdown_blocks:
+            # Search for module...endmodule patterns within each block
+            modules_in_block = re.findall(
+                r"(module\s+[a-zA-Z_][a-zA-Z0-9_]*.*?\s+endmodule)",
+                block,
+                re.DOTALL | re.IGNORECASE,
+            )
+            if modules_in_block:
+                all_modules.extend([m.strip() for m in modules_in_block])
+            else:
+                # If no explicit module found, check if it's raw Verilog
+                clean_block = block.strip()
+                if clean_block:
+                    all_modules.append(clean_block)
+
+        # Fallback: if no markdown blocks found, try searching the whole text
+        if not all_modules:
+            all_modules = re.findall(
+                r"(module\s+[a-zA-Z_][a-zA-Z0-9_]*.*?\s+endmodule)",
+                response_text,
+                re.DOTALL | re.IGNORECASE,
+            )
+            all_modules = [m.strip() for m in all_modules]
+
+        if len(all_modules) < 2:
+            # If we still have only one, but it's a valid module, maybe we're missing the testbench
+            if len(all_modules) == 1:
+                logger.warning("Found only one Verilog module. Testbench might be missing or merged.")
+            
+            logger.debug(f"Failed to extract 2 modules. Raw response:\n{response_text}")
             raise LLMError(
                 f"Expected at least 2 Verilog code blocks (design and testbench), "
-                f"but found {len(code_blocks)}. Response may be malformed."
+                f"but found {len(all_modules)}. Response may be malformed."
             )
 
-        design_code = code_blocks[0].strip()
-        testbench_code = code_blocks[1].strip()
+        design_code = all_modules[0]
+        testbench_code = all_modules[1]
 
-        if not design_code or not testbench_code:
-            raise LLMError("Extracted code blocks are empty")
+        # Heuristic: Identify testbench vs design
+        # Testbenches typically contain $dumpvars, $finish, or have 'tb' in module name
+        is_0_tb = any(x in all_modules[0].lower() for x in ["$dumpvars", "_tb", "testbench"])
+        is_1_tb = any(x in all_modules[1].lower() for x in ["$dumpvars", "_tb", "testbench"])
+
+        if is_0_tb and not is_1_tb:
+            # Swap them
+            design_code, testbench_code = all_modules[1], all_modules[0]
+            logger.debug("Swapped blocks: identified block 0 as testbench")
 
         logger.debug(
             f"Extracted design code ({len(design_code)} chars) "
             f"and testbench code ({len(testbench_code)} chars)"
         )
 
-        if len(code_blocks) > 2:
-            logger.info(f"Found {len(code_blocks)} code blocks, using first 2")
+        if len(all_modules) > 2:
+            logger.info(f"Found {len(all_modules)} modules, using best candidates for design and testbench")
 
         return design_code, testbench_code
 
@@ -83,7 +115,11 @@ class OfflineLLM(LLMInterface):
             if timeout:
                 options["timeout"] = timeout
 
-            response = self.client.chat(model=self.model, messages=messages)
+            if self.host:
+                client = ollama.Client(host=self.host)
+                response = client.chat(model=self.model, messages=messages)
+            else:
+                response = ollama.chat(model=self.model, messages=messages)
 
             elapsed = time.time() - start_time
             logger.info(f"Ollama API call completed in {elapsed:.2f}s")
@@ -97,19 +133,10 @@ class OfflineLLM(LLMInterface):
 
             return content
 
-        except ollama.ResponseError as e:
-            logger.error(f"Ollama API error: {e}")
-            raise LLMError(f"Ollama API error: {e}") from e
-        except (ConnectionError, TimeoutError) as e:
-            logger.error(f"Connection/timeout error: {e}")
-            raise LLMError(f"Failed to connect to Ollama: {e}") from e
-        except KeyError as e:
-            logger.error(f"Invalid response format: {e}")
-            raise LLMError(f"Invalid response format from Ollama: {e}") from e
-        except LLMError:
-            raise
         except Exception as e:
-            logger.error(f"Unexpected error calling Ollama: {e}")
+            logger.error(f"Error calling Ollama: {e}")
+            if isinstance(e, LLMError):
+                raise
             raise LLMError(f"Failed to call Ollama: {e}") from e
 
     def generate_code(

@@ -1,3 +1,5 @@
+import os
+import subprocess
 import sys
 from pathlib import Path
 from typing import Optional
@@ -13,9 +15,13 @@ from prompthdl.cli.output import (
     print_warning,
 )
 from prompthdl.core.config import load_config, validate_dependencies
+from prompthdl.simulation.gtkwave import GTKWave
+from prompthdl.utils.logger import get_logger
+
+logger = get_logger(__name__)
 
 
-@click.group(invoke_without_command=True)
+@click.group(invoke_without_command=True, context_settings=dict(ignore_unknown_options=True, allow_interspersed_args=True))
 @click.pass_context
 @click.argument("prompt", required=False)
 @click.option(
@@ -78,7 +84,7 @@ from prompthdl.core.config import load_config, validate_dependencies
     "--offline-model",
     type=str,
     default=None,
-    help="Offline Ollama model name (default: deepseek-coder)",
+    help="Offline Ollama model name (default: codellama:7b)",
 )
 @click.option(
     "--online-model",
@@ -178,10 +184,38 @@ def main(
             if result.final_code and result.final_code.design_file:
                 print_info(f"Design file: {result.final_code.design_file}")
                 print_info(f"Testbench file: {result.final_code.testbench_file}")
+                
+                # Automatically open Verilog files in default editor
+                try:
+                    design_path = Path(result.final_code.design_file).absolute()
+                    tb_path = Path(result.final_code.testbench_file).absolute()
+                    
+                    if os.name == 'nt': # Windows
+                        os.startfile(design_path)
+                        os.startfile(tb_path)
+                    elif sys.platform == 'darwin': # macOS
+                        subprocess.Popen(['open', str(design_path)])
+                        subprocess.Popen(['open', str(tb_path)])
+                    else: # Linux
+                        subprocess.Popen(['xdg-open', str(design_path)])
+                        subprocess.Popen(['xdg-open', str(tb_path)])
+                    print_info("Opened Verilog source files in default editor")
+                except Exception as e:
+                    logger.debug(f"Could not open Verilog files: {e}")
+
             if result.final_verification and result.final_verification.simulation:
                 sim = result.final_verification.simulation
                 if sim.vcd_file:
-                    print_info(f"Waveform file: {sim.vcd_file}")
+                    vcd_path = Path(sim.vcd_file).absolute()
+                    print_info(f"Waveform file: {vcd_path}")
+                    
+                    # Automatically open GTKWave if requested or config enabled
+                    if config.auto_open_waveform:
+                        try:
+                            GTKWave.open_vcd(vcd_path)
+                            print_info("Launched GTKWave for waveform visualization")
+                        except Exception as e:
+                            print_warning(f"Could not launch GTKWave: {e}")
         else:
             print_error("Failed to generate valid Verilog code")
             if result.error_summary:
@@ -264,10 +298,10 @@ def check_deps() -> None:
                 "deepseek" in m.get("name", "").lower() for m in models.get("models", [])
             )
             if has_deepseek:
-                print_success("  deepseek-coder model available")
+                print_success("  codellama:7b model available")
             else:
-                print_warning("  deepseek-coder model not found")
-                console.print("    [dim]Run: ollama pull deepseek-coder[/dim]")
+                print_warning("  codellama:7b model not found")
+                console.print("    [dim]Run: ollama pull codellama:7b[/dim]")
         except Exception:
             print_warning("  Ollama server not running")
             console.print("    [dim]Start with: ollama serve[/dim]")
