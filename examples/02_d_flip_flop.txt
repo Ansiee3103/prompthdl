@@ -1,0 +1,9 @@
+Design a D flip-flop with the following features:
+- Module name: dff
+- Clock input (clk)
+- Data input (d)
+- Synchronous reset (rst)
+- Output (q)
+- Inverted output (qn)
+- Output captures data on positive clock edge
+- Reset clears the output to 0

@@ -1,0 +1,10 @@
+Implement a PWM (Pulse Width Modulation) generator:
+- Module name: pwm_gen
+- Clock input (clk)
+- Reset input (rst)
+- 8-bit duty cycle input (duty[7:0])
+- PWM output (pwm_out)
+- 8-bit counter for resolution (0-255)
+- PWM frequency determined by clock and counter width
+- pwm_out is high when counter < duty
+- Duty cycle of 0 = always low, 255 = always high

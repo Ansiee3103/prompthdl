@@ -1,0 +1,7 @@
+Create a simple 4-bit binary counter with the following specifications:
+- Module name: counter_4bit
+- Clock input (clk)
+- Synchronous active-high reset (rst)
+- 4-bit output (count)
+- Counter increments on every positive clock edge
+- Reset sets counter to 0

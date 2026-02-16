@@ -1,0 +1,7 @@
+Create an 8-bit ripple carry adder:
+- Module name: adder_8bit
+- Two 8-bit inputs: a[7:0], b[7:0]
+- Carry input: cin
+- 8-bit output: sum[7:0]
+- Carry output: cout
+- Performs addition of two 8-bit numbers with carry propagation
